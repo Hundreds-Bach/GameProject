@@ -8,6 +8,16 @@ func _get_player() -> Player:
 	return null
 
 
+func handle_input(event: InputEvent) -> void:
+	var player: Player = _get_player()
+	if player == null:
+		return
+
+	if event.is_action_pressed("attack") and not player.is_inventory_open:
+		transitioned.emit(self, "chop")
+		get_viewport().set_input_as_handled()
+
+
 func physics_update(delta: float) -> void:
 	var player: Player = _get_player()
 	if player == null:

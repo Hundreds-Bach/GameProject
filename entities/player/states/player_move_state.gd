@@ -8,6 +8,16 @@ func _get_player() -> Player:
 	return null
 
 
+func handle_input(event: InputEvent) -> void:
+	var player: Player = _get_player()
+	if player == null:
+		return
+
+	if event.is_action_pressed("attack") and not player.is_inventory_open:
+		transitioned.emit(self, "chop")
+		get_viewport().set_input_as_handled()
+
+
 func physics_update(delta: float) -> void:
 	var player: Player = _get_player()
 	if player == null:
@@ -18,7 +28,7 @@ func physics_update(delta: float) -> void:
 		transitioned.emit(self, "idle")
 		return
 
-	player.facing_direction = input_dir
+	player.set_facing_direction(input_dir)
 	var target_velocity: Vector2 = input_dir * player.get_move_speed()
 	player.velocity = player.velocity.move_toward(target_velocity, player.get_acceleration() * delta)
 	player.move_and_slide()
