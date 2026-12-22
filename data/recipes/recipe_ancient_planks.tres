@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RecipeData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/recipe_data.gd" id="1_recipe_data"]
+[ext_resource type="Script" path="res://systems/core/resources/item_data.gd" id="2_item_data"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="3_wood"]
+[ext_resource type="Resource" path="res://data/items/ancient_planks.tres" id="4_planks"]
+
+[resource]
+script = ExtResource("1_recipe_data")
+recipe_id = "ancient_planks"
+output_item = ExtResource("4_planks")
+output_amount = 4
+is_shaped = false
+allow_horizontal_mirror = true
+grid_width = 1
+grid_height = 1
+ingredients = Array[ExtResource("2_item_data")]([ExtResource("3_wood")])

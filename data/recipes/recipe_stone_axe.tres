@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/recipe_data.gd" id="1_recipe_data"]
+[ext_resource type="Script" path="res://systems/core/resources/item_data.gd" id="2_item_data"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="3_stone"]
+[ext_resource type="Resource" path="res://data/items/wooden_stick.tres" id="4_stick"]
+[ext_resource type="Resource" path="res://data/items/stone_axe.tres" id="5_axe"]
+
+[resource]
+script = ExtResource("1_recipe_data")
+recipe_id = "stone_axe"
+output_item = ExtResource("5_axe")
+output_amount = 1
+is_shaped = true
+allow_horizontal_mirror = true
+grid_width = 2
+grid_height = 3
+ingredients = Array[ExtResource("2_item_data")]([ExtResource("3_stone"), ExtResource("3_stone"), ExtResource("3_stone"), ExtResource("4_stick"), null, ExtResource("4_stick")])

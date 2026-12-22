@@ -134,6 +134,180 @@ focus_mode = 0
 mouse_filter = 2
 color = Color(0.76, 0.86, 0.94, 1)
 
+[node name="SwordPlaceholder" type="Control" parent="Content"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Blade" type="ColorRect" parent="Content/SwordPlaceholder"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 2.0
+offset_right = 11.0
+offset_bottom = 11.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.78, 0.82, 0.86, 1)
+
+[node name="Guard" type="ColorRect" parent="Content/SwordPlaceholder"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 11.0
+offset_right = 14.0
+offset_bottom = 13.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.45, 0.42, 0.36, 1)
+
+[node name="Hilt" type="ColorRect" parent="Content/SwordPlaceholder"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 13.0
+offset_right = 11.0
+offset_bottom = 17.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.56, 0.36, 0.18, 1)
+
+[node name="StickPlaceholder" type="Control" parent="Content"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Shaft" type="ColorRect" parent="Content/StickPlaceholder"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 3.0
+offset_right = 11.0
+offset_bottom = 17.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.68, 0.48, 0.25, 1)
+
+[node name="Highlight" type="ColorRect" parent="Content/StickPlaceholder"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 3.0
+offset_right = 9.0
+offset_bottom = 16.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.82, 0.62, 0.36, 1)
+
+[node name="PlanksPlaceholder" type="Control" parent="Content"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Base" type="ColorRect" parent="Content/PlanksPlaceholder"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 17.0
+offset_bottom = 17.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.76, 0.57, 0.34, 1)
+
+[node name="Seam1" type="ColorRect" parent="Content/PlanksPlaceholder"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 7.0
+offset_right = 17.0
+offset_bottom = 8.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.54, 0.38, 0.2, 1)
+
+[node name="Seam2" type="ColorRect" parent="Content/PlanksPlaceholder"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 12.0
+offset_right = 17.0
+offset_bottom = 13.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.54, 0.38, 0.2, 1)
+
+[node name="TablePlaceholder" type="Control" parent="Content"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Frame" type="ColorRect" parent="Content/TablePlaceholder"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 17.0
+offset_bottom = 17.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.52, 0.34, 0.18, 1)
+
+[node name="TopSurface" type="ColorRect" parent="Content/TablePlaceholder"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 16.0
+offset_bottom = 11.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.74, 0.56, 0.32, 1)
+
+[node name="GridLineH" type="ColorRect" parent="Content/TablePlaceholder"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 7.0
+offset_right = 16.0
+offset_bottom = 8.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.32, 0.2, 0.1, 1)
+
+[node name="GridLineV1" type="ColorRect" parent="Content/TablePlaceholder"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 4.0
+offset_right = 8.0
+offset_bottom = 11.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.32, 0.2, 0.1, 1)
+
+[node name="GridLineV2" type="ColorRect" parent="Content/TablePlaceholder"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 4.0
+offset_right = 13.0
+offset_bottom = 11.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.32, 0.2, 0.1, 1)
+
 [node name="IconRect" type="TextureRect" parent="Content"]
 visible = false
 layout_mode = 1

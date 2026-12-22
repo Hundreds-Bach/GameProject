@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/item_data.gd" id="1_item_data"]
+
+[resource]
+script = ExtResource("1_item_data")
+id = "stone_sword"
+display_name = "Stone Sword"
+description = "A heavy carved stone blade for fending off ancient creatures."
+item_type = 2
+tool_category = 0
+tool_tier = 1
+max_stack = 1
+damage = 18
+tool_power = 0
+wrong_tool_power = 0
