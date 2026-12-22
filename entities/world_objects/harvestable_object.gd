@@ -181,7 +181,16 @@ func _spawn_damage_popup(amount: int, effectiveness: HitEffectiveness) -> void:
 
 
 func _spawn_drops() -> void:
-	if data == null or data.drop_item == null:
+	if data == null:
+		return
+
+	var resolved_drop: ItemData = data.drop_item
+	if resolved_drop == null and not data.drop_item_path.is_empty() and ResourceLoader.exists(data.drop_item_path):
+		var loaded: Resource = ResourceLoader.load(data.drop_item_path)
+		if loaded is ItemData:
+			resolved_drop = loaded as ItemData
+
+	if resolved_drop == null:
 		return
 
 	var parent_node: Node = get_parent()
@@ -194,7 +203,7 @@ func _spawn_drops() -> void:
 
 	for _i: int in range(drop_count):
 		var drop: ItemDrop = ITEM_DROP_SCENE.instantiate() as ItemDrop
-		drop.item_data = data.drop_item
+		drop.item_data = resolved_drop
 		drop.quantity = 1
 		var angle: float = randf() * TAU
 		var distance: float = randf_range(6.0, maxf(6.0, drop_scatter_radius))

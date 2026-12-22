@@ -8,5 +8,6 @@ extends Resource
 @export var min_tool_tier: int = 0
 @export var wrong_tool_multiplier: float = 0.25
 @export var drop_item: ItemData = null
+@export var drop_item_path: String = ""
 @export var drop_min: int = 2
 @export var drop_max: int = 4

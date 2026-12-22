@@ -26,3 +26,5 @@ enum ToolCategory {
 @export var damage: int = 0
 @export var tool_power: int = 0
 @export var wrong_tool_power: int = 0
+@export var is_placeable: bool = false
+@export var placeable_scene: PackedScene = null

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HarvestableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/harvestable_data.gd" id="1_harvestable_data"]
+
+[resource]
+script = ExtResource("1_harvestable_data")
+id = "planks_block"
+display_name = "Ancient Planks"
+max_durability = 60
+preferred_tool = 1
+min_tool_tier = 0
+wrong_tool_multiplier = 0.25
+drop_item_path = "res://data/items/ancient_planks.tres"
+drop_min = 1
+drop_max = 1
