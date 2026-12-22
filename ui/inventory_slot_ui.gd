@@ -13,6 +13,7 @@ var _selected_style: StyleBoxFlat = null
 @onready var _icon_rect: TextureRect = $Content/IconRect
 @onready var _placeholder_rect: ColorRect = $Content/PlaceholderRect
 @onready var _placeholder_accent: ColorRect = $Content/PlaceholderRect/Accent
+@onready var _axe_placeholder: Control = $Content/AxePlaceholder
 @onready var _quantity_label: Label = $Content/QuantityLabel
 
 
@@ -40,6 +41,7 @@ func set_slot_data(slot: InventorySlot) -> void:
 		_icon_rect.texture = null
 		_icon_rect.visible = false
 		_placeholder_rect.visible = false
+		_axe_placeholder.visible = false
 		_quantity_label.text = ""
 		_quantity_label.visible = false
 		if had_item:
@@ -52,9 +54,16 @@ func set_slot_data(slot: InventorySlot) -> void:
 		_icon_rect.texture = item.icon
 		_icon_rect.visible = true
 		_placeholder_rect.visible = false
+		_axe_placeholder.visible = false
+	elif item.id == "stone_axe" or item.tool_category == ItemData.ToolCategory.AXE:
+		_icon_rect.texture = null
+		_icon_rect.visible = false
+		_placeholder_rect.visible = false
+		_axe_placeholder.visible = true
 	else:
 		_icon_rect.texture = null
 		_icon_rect.visible = false
+		_axe_placeholder.visible = false
 		var base_color: Color = _get_placeholder_color(item)
 		_placeholder_rect.color = base_color
 		_placeholder_accent.color = base_color.lightened(0.22)
@@ -107,6 +116,8 @@ func _get_placeholder_color(item: ItemData) -> Color:
 			return Color(0.58, 0.36, 0.18, 1.0)
 		"stone":
 			return Color(0.60, 0.64, 0.68, 1.0)
+		"stone_axe":
+			return Color(0.70, 0.74, 0.78, 1.0)
 
 	match item.item_type:
 		ItemData.ItemType.TOOL:

@@ -1,0 +1,23 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/world_durability_bar.gd" id="1_bar_gd"]
+
+[node name="WorldDurabilityBar" type="Node2D"]
+visible = false
+z_index = 10
+script = ExtResource("1_bar_gd")
+
+[node name="Border" type="Polygon2D" parent="."]
+color = Color(0.101961, 0.101961, 0.101961, 1)
+polygon = PackedVector2Array(-3, -10, 3, -10, 3, 10, -3, 10)
+
+[node name="Background" type="Polygon2D" parent="."]
+color = Color(0.2, 0.2, 0.2, 1)
+polygon = PackedVector2Array(-2, -9, 2, -9, 2, 9, -2, 9)
+
+[node name="FillPivot" type="Node2D" parent="."]
+position = Vector2(0, 9)
+
+[node name="Fill" type="Polygon2D" parent="FillPivot"]
+color = Color(0.956863, 0.815686, 0.247059, 1)
+polygon = PackedVector2Array(-2, -18, 2, -18, 2, 0, -2, 0)

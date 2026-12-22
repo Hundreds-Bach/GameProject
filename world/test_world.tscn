@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="1_player_tscn"]
 [ext_resource type="PackedScene" path="res://entities/world_objects/harvestable_tree.tscn" id="2_tree_tscn"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://entities/world_objects/item_drop.tscn" id="4_item_drop_tscn"]
 [ext_resource type="Resource" path="res://data/items/stone.tres" id="5_stone_tres"]
 [ext_resource type="Resource" path="res://data/items/wood.tres" id="6_wood_tres"]
+[ext_resource type="PackedScene" path="res://entities/world_objects/harvestable_rock.tscn" id="7_rock_tscn"]
+[ext_resource type="Resource" path="res://data/items/stone_axe.tres" id="8_stone_axe_tres"]
 
 [node name="TestWorld" type="Node2D"]
 
@@ -42,6 +44,15 @@ position = Vector2(365, 205)
 [node name="HarvestableTree6" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
 position = Vector2(240, 65)
 
+[node name="HarvestableRock1" parent="YSortContainer" instance=ExtResource("7_rock_tscn")]
+position = Vector2(185, 175)
+
+[node name="HarvestableRock2" parent="YSortContainer" instance=ExtResource("7_rock_tscn")]
+position = Vector2(305, 170)
+
+[node name="HarvestableRock3" parent="YSortContainer" instance=ExtResource("7_rock_tscn")]
+position = Vector2(290, 82)
+
 [node name="ItemDropStone" parent="YSortContainer" instance=ExtResource("4_item_drop_tscn")]
 position = Vector2(215, 148)
 item_data = ExtResource("5_stone_tres")
@@ -51,5 +62,10 @@ quantity = 2
 position = Vector2(265, 148)
 item_data = ExtResource("6_wood_tres")
 quantity = 3
+
+[node name="ItemDropStoneAxe" parent="YSortContainer" instance=ExtResource("4_item_drop_tscn")]
+position = Vector2(240, 122)
+item_data = ExtResource("8_stone_axe_tres")
+quantity = 1
 
 [node name="HUD" parent="." instance=ExtResource("3_hud_tscn")]

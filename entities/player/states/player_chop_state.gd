@@ -2,7 +2,7 @@ class_name PlayerChopState
 extends State
 
 @export var chop_duration: float = 0.25
-@export var chop_damage: int = 1
+@export var bare_hand_damage: int = 10
 
 var _remaining_time: float = 0.0
 
@@ -54,6 +54,7 @@ func _apply_directional_chop(player: Player) -> void:
 
 	var cos_threshold: float = cos(deg_to_rad(player.chop_cone_half_angle_deg))
 	var max_range_sq: float = player.chop_range * player.chop_range
+	var selected_item: ItemData = InventoryManager.get_selected_item()
 
 	var harvestables: Array[Node] = get_tree().get_nodes_in_group("harvestable")
 	for node: Node in harvestables:
@@ -68,5 +69,5 @@ func _apply_directional_chop(player: Player) -> void:
 			var dot_value: float = facing.dot(dir_to_target.normalized())
 			if dot_value < cos_threshold:
 				continue
-		if target.has_method("take_chop_damage"):
-			target.call("take_chop_damage", chop_damage)
+		if target is HarvestableObject:
+			(target as HarvestableObject).apply_harvest_hit(selected_item, bare_hand_damage)

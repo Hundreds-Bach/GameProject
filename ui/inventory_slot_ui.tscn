@@ -42,6 +42,47 @@ focus_mode = 0
 mouse_filter = 2
 color = Color(0.72, 0.49, 0.3, 1)
 
+[node name="AxePlaceholder" type="Control" parent="Content"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Handle" type="ColorRect" parent="Content/AxePlaceholder"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 11.0
+offset_bottom = 16.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.56, 0.36, 0.18, 1)
+
+[node name="Head" type="ColorRect" parent="Content/AxePlaceholder"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 3.0
+offset_right = 13.0
+offset_bottom = 9.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.74, 0.78, 0.82, 1)
+
+[node name="Edge" type="ColorRect" parent="Content/AxePlaceholder"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 5.0
+offset_bottom = 8.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.92, 0.94, 0.96, 1)
+
 [node name="IconRect" type="TextureRect" parent="Content"]
 visible = false
 layout_mode = 1
