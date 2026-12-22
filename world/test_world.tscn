@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3 uid="uid://buuoafrbs84mq"]
 
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="1_player_tscn"]
 [ext_resource type="PackedScene" path="res://entities/world_objects/harvestable_tree.tscn" id="2_tree_tscn"]
@@ -9,69 +9,72 @@
 [ext_resource type="PackedScene" path="res://entities/world_objects/harvestable_rock.tscn" id="7_rock_tscn"]
 [ext_resource type="Resource" path="res://data/items/stone_axe.tres" id="8_stone_axe_tres"]
 [ext_resource type="Resource" path="res://data/items/stone_pickaxe.tres" id="9_stone_pickaxe_tres"]
+[ext_resource type="PackedScene" path="res://systems/world/placement_system.tscn" id="10_placement_tscn"]
 
-[node name="TestWorld" type="Node2D"]
+[node name="TestWorld" type="Node2D" unique_id=138794953]
 
-[node name="Ground" type="ColorRect" parent="."]
+[node name="Ground" type="ColorRect" parent="." unique_id=1335679192]
 z_index = -10
-offset_left = -400.0
-offset_top = -300.0
-offset_right = 880.0
-offset_bottom = 570.0
+offset_left = -359.0
+offset_top = -272.0
+offset_right = 921.0
+offset_bottom = 598.0
 mouse_filter = 2
 color = Color(0.32, 0.39, 0.27, 1)
 
-[node name="YSortContainer" type="Node2D" parent="."]
+[node name="YSortContainer" type="Node2D" parent="." unique_id=995378378]
 y_sort_enabled = true
 
-[node name="Player" parent="YSortContainer" instance=ExtResource("1_player_tscn")]
+[node name="Player" parent="YSortContainer" unique_id=1280838790 instance=ExtResource("1_player_tscn")]
 position = Vector2(240, 140)
 
-[node name="HarvestableTree1" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+[node name="HarvestableTree1" parent="YSortContainer" unique_id=1841380848 instance=ExtResource("2_tree_tscn")]
 position = Vector2(160, 120)
 
-[node name="HarvestableTree2" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+[node name="HarvestableTree2" parent="YSortContainer" unique_id=1813449990 instance=ExtResource("2_tree_tscn")]
 position = Vector2(320, 115)
 
-[node name="HarvestableTree3" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+[node name="HarvestableTree3" parent="YSortContainer" unique_id=375662693 instance=ExtResource("2_tree_tscn")]
 position = Vector2(240, 210)
 
-[node name="HarvestableTree4" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+[node name="HarvestableTree4" parent="YSortContainer" unique_id=1081004674 instance=ExtResource("2_tree_tscn")]
 position = Vector2(115, 200)
 
-[node name="HarvestableTree5" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+[node name="HarvestableTree5" parent="YSortContainer" unique_id=1314949604 instance=ExtResource("2_tree_tscn")]
 position = Vector2(365, 205)
 
-[node name="HarvestableTree6" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+[node name="HarvestableTree6" parent="YSortContainer" unique_id=1328183530 instance=ExtResource("2_tree_tscn")]
 position = Vector2(240, 65)
 
-[node name="HarvestableRock1" parent="YSortContainer" instance=ExtResource("7_rock_tscn")]
+[node name="HarvestableRock1" parent="YSortContainer" unique_id=930182666 instance=ExtResource("7_rock_tscn")]
 position = Vector2(185, 175)
 
-[node name="HarvestableRock2" parent="YSortContainer" instance=ExtResource("7_rock_tscn")]
+[node name="HarvestableRock2" parent="YSortContainer" unique_id=1197320321 instance=ExtResource("7_rock_tscn")]
 position = Vector2(305, 170)
 
-[node name="HarvestableRock3" parent="YSortContainer" instance=ExtResource("7_rock_tscn")]
+[node name="HarvestableRock3" parent="YSortContainer" unique_id=1127851958 instance=ExtResource("7_rock_tscn")]
 position = Vector2(290, 82)
 
-[node name="ItemDropStone" parent="YSortContainer" instance=ExtResource("4_item_drop_tscn")]
+[node name="ItemDropStone" parent="YSortContainer" unique_id=1290620867 instance=ExtResource("4_item_drop_tscn")]
 position = Vector2(215, 148)
 item_data = ExtResource("5_stone_tres")
 quantity = 2
 
-[node name="ItemDropWood" parent="YSortContainer" instance=ExtResource("4_item_drop_tscn")]
+[node name="ItemDropWood" parent="YSortContainer" unique_id=878127440 instance=ExtResource("4_item_drop_tscn")]
 position = Vector2(265, 148)
 item_data = ExtResource("6_wood_tres")
 quantity = 3
 
-[node name="ItemDropStoneAxe" parent="YSortContainer" instance=ExtResource("4_item_drop_tscn")]
+[node name="ItemDropStoneAxe" parent="YSortContainer" unique_id=115748304 instance=ExtResource("4_item_drop_tscn")]
 position = Vector2(240, 122)
 item_data = ExtResource("8_stone_axe_tres")
-quantity = 1
 
-[node name="ItemDropStonePickaxe" parent="YSortContainer" instance=ExtResource("4_item_drop_tscn")]
+[node name="ItemDropStonePickaxe" parent="YSortContainer" unique_id=1794521651 instance=ExtResource("4_item_drop_tscn")]
 position = Vector2(240, 162)
 item_data = ExtResource("9_stone_pickaxe_tres")
-quantity = 1
 
-[node name="HUD" parent="." instance=ExtResource("3_hud_tscn")]
+[node name="HUD" parent="." unique_id=1567317273 instance=ExtResource("3_hud_tscn")]
+
+[node name="PlacementSystem" parent="." instance=ExtResource("10_placement_tscn")]
+player_path = NodePath("../YSortContainer/Player")
+ysort_container_path = NodePath("../YSortContainer")

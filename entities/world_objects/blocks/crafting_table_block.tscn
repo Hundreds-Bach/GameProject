@@ -1,0 +1,87 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://entities/world_objects/placed_block.gd" id="1_placed_gd"]
+[ext_resource type="Resource" path="res://data/harvestables/crafting_table_block.tres" id="2_block_data"]
+[ext_resource type="PackedScene" path="res://ui/world_durability_bar.tscn" id="3_bar_tscn"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(14, 10)
+
+[node name="CraftingTableBlock" type="StaticBody2D" groups=["harvestable", "crafting_table"]]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_placed_gd")
+data = ExtResource("2_block_data")
+bar_offset = Vector2(11, -10)
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="Shadow" type="ColorRect" parent="Visuals"]
+offset_left = -8.0
+offset_top = -3.0
+offset_right = 8.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.28)
+
+[node name="FrontFace" type="ColorRect" parent="Visuals"]
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+mouse_filter = 2
+color = Color(0.46, 0.3, 0.16, 1)
+
+[node name="ToolDecor" type="ColorRect" parent="Visuals"]
+offset_left = -5.0
+offset_top = -6.0
+offset_right = -2.0
+offset_bottom = -2.0
+mouse_filter = 2
+color = Color(0.7, 0.74, 0.78, 1)
+
+[node name="TopFace" type="ColorRect" parent="Visuals"]
+offset_left = -8.0
+offset_top = -20.0
+offset_right = 8.0
+offset_bottom = -8.0
+mouse_filter = 2
+color = Color(0.76, 0.58, 0.34, 1)
+
+[node name="GridH1" type="ColorRect" parent="Visuals"]
+offset_left = -7.0
+offset_top = -16.0
+offset_right = 7.0
+offset_bottom = -15.0
+mouse_filter = 2
+color = Color(0.32, 0.2, 0.1, 1)
+
+[node name="GridH2" type="ColorRect" parent="Visuals"]
+offset_left = -7.0
+offset_top = -12.0
+offset_right = 7.0
+offset_bottom = -11.0
+mouse_filter = 2
+color = Color(0.32, 0.2, 0.1, 1)
+
+[node name="GridV1" type="ColorRect" parent="Visuals"]
+offset_left = -3.0
+offset_top = -19.0
+offset_right = -2.0
+offset_bottom = -9.0
+mouse_filter = 2
+color = Color(0.32, 0.2, 0.1, 1)
+
+[node name="GridV2" type="ColorRect" parent="Visuals"]
+offset_left = 2.0
+offset_top = -19.0
+offset_right = 3.0
+offset_bottom = -9.0
+mouse_filter = 2
+color = Color(0.32, 0.2, 0.1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_base")
+
+[node name="WorldDurabilityBar" parent="." instance=ExtResource("3_bar_tscn")]
+position = Vector2(11, -10)

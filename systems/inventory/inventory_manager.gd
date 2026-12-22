@@ -389,6 +389,26 @@ func get_selected_item() -> ItemData:
 	return slot.item
 
 
+func consume_selected_hotbar_item(amount: int = 1) -> bool:
+	if amount <= 0:
+		return false
+	_initialize_slots()
+	if selected_hotbar_index < 0 or selected_hotbar_index >= HOTBAR_SIZE:
+		return false
+	var slot: InventorySlot = slots[selected_hotbar_index]
+	if slot == null or slot.is_empty() or slot.quantity < amount:
+		return false
+
+	var prev_selected_item: ItemData = get_selected_item()
+	slot.quantity -= amount
+	if slot.quantity <= 0:
+		slot.clear()
+
+	EventBus.inventory_updated.emit()
+	_emit_selection_if_changed(prev_selected_item)
+	return true
+
+
 func _apply_left_click_on_slot(target: InventorySlot, pickup_origin_index: int) -> void:
 	if held_slot.is_empty():
 		held_slot.item = target.item
