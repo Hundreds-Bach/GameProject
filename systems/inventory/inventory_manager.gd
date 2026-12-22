@@ -4,15 +4,22 @@ const HOTBAR_SIZE: int = 8
 const MAIN_INVENTORY_SIZE: int = 24
 const TOTAL_SLOTS: int = 32
 const CRAFTING_2X2_SIZE: int = 4
+const CRAFTING_3X3_SIZE: int = 9
 
 var slots: Array[InventorySlot] = []
 var selected_hotbar_index: int = 0
 var held_slot: InventorySlot = InventorySlot.new()
 var crafting_grid_2x2: Array[InventorySlot] = []
 var crafting_output_2x2: InventorySlot = InventorySlot.new()
+var crafting_grid_3x3: Array[InventorySlot] = []
+var crafting_output_3x3: InventorySlot = InventorySlot.new()
+
+var is_inventory_open: bool = false
+var is_crafting_table_open: bool = false
 
 var _last_pickup_index: int = -1
 var _current_recipe_2x2: RecipeData = null
+var _current_recipe_3x3: RecipeData = null
 
 
 func _init() -> void:
@@ -29,6 +36,37 @@ func _initialize_slots() -> void:
 		crafting_grid_2x2.clear()
 		for _i: int in range(CRAFTING_2X2_SIZE):
 			crafting_grid_2x2.append(InventorySlot.new())
+
+	if crafting_grid_3x3.size() != CRAFTING_3X3_SIZE:
+		crafting_grid_3x3.clear()
+		for _i: int in range(CRAFTING_3X3_SIZE):
+			crafting_grid_3x3.append(InventorySlot.new())
+
+
+func is_any_ui_open() -> bool:
+	return is_inventory_open or is_crafting_table_open
+
+
+func set_inventory_open(open: bool) -> void:
+	is_inventory_open = open
+
+
+func open_crafting_table() -> void:
+	if is_inventory_open:
+		is_inventory_open = false
+		return_held_item()
+		clear_crafting_2x2_to_inventory()
+		EventBus.inventory_toggled.emit(false)
+	is_crafting_table_open = true
+
+
+func close_crafting_table() -> void:
+	if not is_crafting_table_open:
+		return
+	is_crafting_table_open = false
+	return_held_item()
+	_clear_crafting_grid_to_inventory(crafting_grid_3x3, crafting_output_3x3, 3)
+	EventBus.crafting_table_closed.emit()
 
 
 func get_slot(index: int) -> InventorySlot:
@@ -48,6 +86,18 @@ func get_crafting_2x2_slot(index: int) -> InventorySlot:
 func get_crafting_2x2_slots() -> Array[InventorySlot]:
 	_initialize_slots()
 	return crafting_grid_2x2
+
+
+func get_crafting_3x3_slot(index: int) -> InventorySlot:
+	_initialize_slots()
+	if index < 0 or index >= CRAFTING_3X3_SIZE:
+		return null
+	return crafting_grid_3x3[index]
+
+
+func get_crafting_3x3_slots() -> Array[InventorySlot]:
+	_initialize_slots()
+	return crafting_grid_3x3
 
 
 func can_fit_item(item: ItemData, amount: int) -> bool:
@@ -179,102 +229,39 @@ func right_click_slot(slot_index: int) -> void:
 
 
 func left_click_crafting_2x2_slot(grid_index: int) -> void:
-	var target: InventorySlot = get_crafting_2x2_slot(grid_index)
-	if target == null:
-		return
-
-	if held_slot.is_empty() and target.is_empty():
-		return
-
-	_apply_left_click_on_slot(target, -1)
-	_update_crafting_2x2_output()
-	EventBus.inventory_updated.emit()
-	EventBus.held_slot_changed.emit()
+	_left_click_crafting_grid(crafting_grid_2x2, grid_index, 2)
 
 
 func right_click_crafting_2x2_slot(grid_index: int) -> void:
-	var target: InventorySlot = get_crafting_2x2_slot(grid_index)
-	if target == null:
-		return
-
-	var changed: bool = _apply_right_click_on_slot(target, -1)
-	if changed:
-		_update_crafting_2x2_output()
-		EventBus.inventory_updated.emit()
-		EventBus.held_slot_changed.emit()
+	_right_click_crafting_grid(crafting_grid_2x2, grid_index, 2)
 
 
 func quick_transfer_crafting_2x2_slot(grid_index: int) -> void:
-	var source: InventorySlot = get_crafting_2x2_slot(grid_index)
-	if source == null or source.is_empty():
-		return
-
-	var item: ItemData = source.item
-	var amount: int = source.quantity
-	var leftover: int = add_item(item, amount)
-	if leftover != amount:
-		if leftover <= 0:
-			source.clear()
-		else:
-			source.quantity = leftover
-		_update_crafting_2x2_output()
-		EventBus.inventory_updated.emit()
+	_quick_transfer_crafting_grid(crafting_grid_2x2, grid_index, 2)
 
 
 func click_crafting_2x2_output(shift_pressed: bool) -> void:
-	if _current_recipe_2x2 == null or _current_recipe_2x2.output_item == null:
-		return
-
-	if shift_pressed:
-		var crafted_any: bool = false
-		while _current_recipe_2x2 != null and _current_recipe_2x2.output_item != null:
-			var out_item: ItemData = _current_recipe_2x2.output_item
-			var out_amount: int = maxi(1, _current_recipe_2x2.output_amount)
-			if not can_fit_item(out_item, out_amount):
-				break
-			add_item(out_item, out_amount)
-			CraftingManager.consume_ingredients_once(crafting_grid_2x2)
-			_update_crafting_2x2_output()
-			crafted_any = true
-		if crafted_any:
-			EventBus.inventory_updated.emit()
-		return
-
-	var out_item: ItemData = _current_recipe_2x2.output_item
-	var out_amount: int = maxi(1, _current_recipe_2x2.output_amount)
-	var max_stack: int = maxi(1, out_item.max_stack)
-
-	if held_slot.is_empty():
-		held_slot.item = out_item
-		held_slot.quantity = out_amount
-		_last_pickup_index = -1
-	elif held_slot.matches_item(out_item) and held_slot.quantity + out_amount <= max_stack:
-		held_slot.quantity += out_amount
-	else:
-		return
-
-	CraftingManager.consume_ingredients_once(crafting_grid_2x2)
-	_update_crafting_2x2_output()
-	EventBus.inventory_updated.emit()
-	EventBus.held_slot_changed.emit()
+	_click_crafting_output(crafting_grid_2x2, 2, shift_pressed)
 
 
 func clear_crafting_2x2_to_inventory() -> void:
-	_initialize_slots()
-	var changed: bool = false
-	for slot: InventorySlot in crafting_grid_2x2:
-		if not slot.is_empty():
-			var item: ItemData = slot.item
-			var qty: int = slot.quantity
-			slot.clear()
-			changed = true
-			var leftover: int = add_item(item, qty)
-			if leftover > 0:
-				EventBus.item_drop_requested.emit(item, leftover)
+	_clear_crafting_grid_to_inventory(crafting_grid_2x2, crafting_output_2x2, 2)
 
-	if changed or not crafting_output_2x2.is_empty():
-		_update_crafting_2x2_output()
-		EventBus.inventory_updated.emit()
+
+func left_click_crafting_3x3_slot(grid_index: int) -> void:
+	_left_click_crafting_grid(crafting_grid_3x3, grid_index, 3)
+
+
+func right_click_crafting_3x3_slot(grid_index: int) -> void:
+	_right_click_crafting_grid(crafting_grid_3x3, grid_index, 3)
+
+
+func quick_transfer_crafting_3x3_slot(grid_index: int) -> void:
+	_quick_transfer_crafting_grid(crafting_grid_3x3, grid_index, 3)
+
+
+func click_crafting_3x3_output(shift_pressed: bool) -> void:
+	_click_crafting_output(crafting_grid_3x3, 3, shift_pressed)
 
 
 func quick_transfer_slot(slot_index: int) -> void:
@@ -409,6 +396,136 @@ func consume_selected_hotbar_item(amount: int = 1) -> bool:
 	return true
 
 
+func _left_click_crafting_grid(grid: Array[InventorySlot], grid_index: int, grid_size: int) -> void:
+	_initialize_slots()
+	if grid_index < 0 or grid_index >= grid.size():
+		return
+	var target: InventorySlot = grid[grid_index]
+	if target == null or (held_slot.is_empty() and target.is_empty()):
+		return
+
+	_apply_left_click_on_slot(target, -1)
+	_update_crafting_output(grid_size)
+	EventBus.inventory_updated.emit()
+	EventBus.held_slot_changed.emit()
+
+
+func _right_click_crafting_grid(grid: Array[InventorySlot], grid_index: int, grid_size: int) -> void:
+	_initialize_slots()
+	if grid_index < 0 or grid_index >= grid.size():
+		return
+	var target: InventorySlot = grid[grid_index]
+	if target == null:
+		return
+
+	var changed: bool = _apply_right_click_on_slot(target, -1)
+	if changed:
+		_update_crafting_output(grid_size)
+		EventBus.inventory_updated.emit()
+		EventBus.held_slot_changed.emit()
+
+
+func _quick_transfer_crafting_grid(grid: Array[InventorySlot], grid_index: int, grid_size: int) -> void:
+	_initialize_slots()
+	if grid_index < 0 or grid_index >= grid.size():
+		return
+	var source: InventorySlot = grid[grid_index]
+	if source == null or source.is_empty():
+		return
+
+	var item: ItemData = source.item
+	var amount: int = source.quantity
+	var leftover: int = add_item(item, amount)
+	if leftover != amount:
+		if leftover <= 0:
+			source.clear()
+		else:
+			source.quantity = leftover
+		_update_crafting_output(grid_size)
+		EventBus.inventory_updated.emit()
+
+
+func _click_crafting_output(grid: Array[InventorySlot], grid_size: int, shift_pressed: bool) -> void:
+	var active_recipe: RecipeData = _get_active_recipe(grid_size)
+	if active_recipe == null or active_recipe.output_item == null:
+		return
+
+	if shift_pressed:
+		var crafted_any: bool = false
+		while active_recipe != null and active_recipe.output_item != null:
+			var out_item: ItemData = active_recipe.output_item
+			var out_amount: int = maxi(1, active_recipe.output_amount)
+			if not can_fit_item(out_item, out_amount):
+				break
+			add_item(out_item, out_amount)
+			CraftingManager.consume_ingredients_once(grid)
+			_update_crafting_output(grid_size)
+			active_recipe = _get_active_recipe(grid_size)
+			crafted_any = true
+		if crafted_any:
+			EventBus.inventory_updated.emit()
+		return
+
+	var out_item: ItemData = active_recipe.output_item
+	var out_amount: int = maxi(1, active_recipe.output_amount)
+	var max_stack: int = maxi(1, out_item.max_stack)
+
+	if held_slot.is_empty():
+		held_slot.item = out_item
+		held_slot.quantity = out_amount
+		_last_pickup_index = -1
+	elif held_slot.matches_item(out_item) and held_slot.quantity + out_amount <= max_stack:
+		held_slot.quantity += out_amount
+	else:
+		return
+
+	CraftingManager.consume_ingredients_once(grid)
+	_update_crafting_output(grid_size)
+	EventBus.inventory_updated.emit()
+	EventBus.held_slot_changed.emit()
+
+
+func _clear_crafting_grid_to_inventory(grid: Array[InventorySlot], output_slot: InventorySlot, grid_size: int) -> void:
+	_initialize_slots()
+	var changed: bool = false
+	for slot: InventorySlot in grid:
+		if not slot.is_empty():
+			var item: ItemData = slot.item
+			var qty: int = slot.quantity
+			slot.clear()
+			changed = true
+			var leftover: int = add_item(item, qty)
+			if leftover > 0:
+				EventBus.item_drop_requested.emit(item, leftover)
+
+	if changed or not output_slot.is_empty():
+		_update_crafting_output(grid_size)
+		EventBus.inventory_updated.emit()
+
+
+func _get_active_recipe(grid_size: int) -> RecipeData:
+	if grid_size == 3:
+		return _current_recipe_3x3
+	return _current_recipe_2x2
+
+
+func _update_crafting_output(grid_size: int) -> void:
+	if grid_size == 3:
+		_current_recipe_3x3 = CraftingManager.find_matching_recipe(crafting_grid_3x3, 3)
+		if _current_recipe_3x3 != null and _current_recipe_3x3.output_item != null:
+			crafting_output_3x3.item = _current_recipe_3x3.output_item
+			crafting_output_3x3.quantity = maxi(1, _current_recipe_3x3.output_amount)
+		else:
+			crafting_output_3x3.clear()
+	else:
+		_current_recipe_2x2 = CraftingManager.find_matching_recipe(crafting_grid_2x2, 2)
+		if _current_recipe_2x2 != null and _current_recipe_2x2.output_item != null:
+			crafting_output_2x2.item = _current_recipe_2x2.output_item
+			crafting_output_2x2.quantity = maxi(1, _current_recipe_2x2.output_amount)
+		else:
+			crafting_output_2x2.clear()
+
+
 func _apply_left_click_on_slot(target: InventorySlot, pickup_origin_index: int) -> void:
 	if held_slot.is_empty():
 		held_slot.item = target.item
@@ -470,15 +587,6 @@ func _apply_right_click_on_slot(target: InventorySlot, pickup_origin_index: int)
 		return true
 
 	return false
-
-
-func _update_crafting_2x2_output() -> void:
-	_current_recipe_2x2 = CraftingManager.find_matching_recipe(crafting_grid_2x2, 2)
-	if _current_recipe_2x2 != null and _current_recipe_2x2.output_item != null:
-		crafting_output_2x2.item = _current_recipe_2x2.output_item
-		crafting_output_2x2.quantity = maxi(1, _current_recipe_2x2.output_amount)
-	else:
-		crafting_output_2x2.clear()
 
 
 func _emit_selection_if_changed(prev_selected_item: ItemData) -> void:
