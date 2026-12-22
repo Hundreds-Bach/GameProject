@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MobData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/mob_data.gd" id="1_mob_data"]
+[ext_resource type="Resource" path="res://data/items/raw_wool.tres" id="2_drop_item"]
+
+[resource]
+script = ExtResource("1_mob_data")
+id = "sheep"
+display_name = "Sheep"
+body_material = 0
+max_health = 40
+move_speed = 32.0
+flee_speed = 68.0
+knockback_resistance = 0.0
+drop_item = ExtResource("2_drop_item")
+drop_min = 1
+drop_max = 2

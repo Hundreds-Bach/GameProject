@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/item_data.gd" id="1_item_data"]
+
+[resource]
+script = ExtResource("1_item_data")
+id = "raw_wool"
+display_name = "Raw Wool"
+description = "Soft fleece gathered from an ancient forest sheep."
+item_type = 0
+tool_category = 0
+tool_tier = 0
+max_stack = 64
+damage = 0
+attack_cooldown = 0.35
+combat_damage_flesh = 5
+combat_damage_stone = 1
+tool_power = 0
+wrong_tool_power = 0
