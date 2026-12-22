@@ -36,7 +36,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pickup") and not is_inventory_open:
+	if event.is_action_pressed("pickup") and not InventoryManager.is_any_ui_open():
 		collect_nearby_items()
 		get_viewport().set_input_as_handled()
 

@@ -2,6 +2,7 @@ class_name PlacementSystem
 extends Node2D
 
 const PLACEMENT_COLLISION_MASK: int = 1 | 2 | 4 # World_Solid | Player | Enemy
+const INTERACTABLE_COLLISION_MASK: int = 8 # Layer 4: Interactable
 const REACH_CIRCLE_COLOR: Color = Color(0.95, 0.92, 0.78, 0.26)
 const VALID_FILL_COLOR: Color = Color(0.24, 0.88, 0.38, 0.32)
 const VALID_BORDER_COLOR: Color = Color(0.36, 0.96, 0.50, 0.85)
@@ -15,11 +16,12 @@ const INVALID_BORDER_COLOR: Color = Color(0.98, 0.36, 0.36, 0.85)
 
 var _player: Player = null
 var _ysort_container: Node2D = null
-var _is_inventory_open: bool = false
 var _is_preview_active: bool = false
 var _snapped_pos: Vector2 = Vector2.ZERO
 var _can_place: bool = false
 var _query_shape: RectangleShape2D = RectangleShape2D.new()
+var _hovered_functional_block: FunctionalBlock = null
+var _active_station: Node2D = null
 
 
 func _ready() -> void:
@@ -31,21 +33,41 @@ func _ready() -> void:
 	if not ysort_container_path.is_empty():
 		_ysort_container = get_node_or_null(ysort_container_path) as Node2D
 
-	EventBus.inventory_toggled.connect(_on_inventory_toggled)
+	EventBus.crafting_table_opened.connect(_on_crafting_table_opened)
+	EventBus.crafting_table_closed.connect(_on_crafting_table_closed)
 
 
 func _process(_delta: float) -> void:
-	var placeable_item: ItemData = _get_active_placeable_item()
-	var should_show: bool = placeable_item != null and _player != null and not _is_inventory_open
+	_check_active_station_range()
 
-	if not should_show:
+	if _player == null or InventoryManager.is_any_ui_open():
+		_set_hovered_functional_block(null)
+		if _is_preview_active:
+			_is_preview_active = false
+			queue_redraw()
+		return
+
+	var mouse_world_pos: Vector2 = get_global_mouse_position()
+	var shift_held: bool = Input.is_key_pressed(KEY_SHIFT)
+	var functional_target: FunctionalBlock = null
+	if not shift_held and get_viewport().gui_get_hovered_control() == null:
+		functional_target = _find_functional_block_at(mouse_world_pos)
+		if functional_target != null and not _is_within_reach(functional_target.get_interaction_center()):
+			functional_target = null
+
+	_set_hovered_functional_block(functional_target)
+
+	var placeable_item: ItemData = _get_active_placeable_item()
+	var should_show_preview: bool = placeable_item != null and functional_target == null
+
+	if not should_show_preview:
 		if _is_preview_active:
 			_is_preview_active = false
 			queue_redraw()
 		return
 
 	_is_preview_active = true
-	_snapped_pos = get_snapped_position(get_global_mouse_position())
+	_snapped_pos = get_snapped_position(mouse_world_pos)
 	_can_place = can_place_at(_snapped_pos)
 	queue_redraw()
 
@@ -76,17 +98,31 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("place_block"):
 		return
 
-	if _is_inventory_open:
+	if InventoryManager.is_any_ui_open():
 		return
 
 	if get_viewport().gui_get_hovered_control() != null:
 		return
 
-	var item: ItemData = _get_active_placeable_item()
-	if item == null or _player == null or _ysort_container == null:
+	if _player == null:
 		return
 
-	var target_pos: Vector2 = get_snapped_position(get_global_mouse_position())
+	var mouse_world_pos: Vector2 = get_global_mouse_position()
+
+	# Priority 1: Interact with FunctionalBlock under cursor within reach (unless Shift is held)
+	if not Input.is_key_pressed(KEY_SHIFT):
+		var functional_block: FunctionalBlock = _find_functional_block_at(mouse_world_pos)
+		if functional_block != null and _is_within_reach(functional_block.get_interaction_center()):
+			functional_block.interact(_player)
+			get_viewport().set_input_as_handled()
+			return
+
+	# Priority 2: Place held placeable block
+	var item: ItemData = _get_active_placeable_item()
+	if item == null or _ysort_container == null:
+		return
+
+	var target_pos: Vector2 = get_snapped_position(mouse_world_pos)
 	if not can_place_at(target_pos):
 		return
 
@@ -115,9 +151,8 @@ func can_place_at(world_pos: Vector2) -> bool:
 	if _player == null:
 		return false
 
-	var effective_reach: float = _get_reach_radius()
 	var tile_center: Vector2 = Vector2(world_pos.x, world_pos.y - float(tile_size) * 0.5)
-	if _player.global_position.distance_to(tile_center) > effective_reach:
+	if not _is_within_reach(tile_center):
 		return false
 
 	var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
@@ -135,6 +170,33 @@ func can_place_at(world_pos: Vector2) -> bool:
 	return hits.is_empty()
 
 
+func _find_functional_block_at(world_pos: Vector2) -> FunctionalBlock:
+	var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	if space_state == null:
+		return null
+
+	var point_query: PhysicsPointQueryParameters2D = PhysicsPointQueryParameters2D.new()
+	point_query.position = world_pos
+	point_query.collision_mask = INTERACTABLE_COLLISION_MASK
+	point_query.collide_with_areas = true
+	point_query.collide_with_bodies = false
+
+	var results: Array[Dictionary] = space_state.intersect_point(point_query, 8)
+	for hit: Dictionary in results:
+		var collider: Object = hit.get("collider", null)
+		if collider is Area2D:
+			var parent_node: Node = (collider as Area2D).get_parent()
+			if parent_node is FunctionalBlock:
+				return parent_node as FunctionalBlock
+	return null
+
+
+func _is_within_reach(target_point: Vector2) -> bool:
+	if _player == null:
+		return false
+	return _player.global_position.distance_to(target_point) <= _get_reach_radius()
+
+
 func _get_reach_radius() -> float:
 	if _player != null:
 		return _player.interaction_reach_radius
@@ -148,8 +210,36 @@ func _get_active_placeable_item() -> ItemData:
 	return selected
 
 
-func _on_inventory_toggled(is_open: bool) -> void:
-	_is_inventory_open = is_open
-	if is_open and _is_preview_active:
-		_is_preview_active = false
-		queue_redraw()
+func _set_hovered_functional_block(block: FunctionalBlock) -> void:
+	if _hovered_functional_block == block:
+		return
+	if is_instance_valid(_hovered_functional_block):
+		_hovered_functional_block.set_highlighted(false)
+	_hovered_functional_block = block
+	if is_instance_valid(_hovered_functional_block):
+		_hovered_functional_block.set_highlighted(true)
+
+
+func _check_active_station_range() -> void:
+	if not InventoryManager.is_crafting_table_open:
+		return
+	if not is_instance_valid(_active_station):
+		_active_station = null
+		InventoryManager.close_crafting_table()
+		return
+	if _player == null:
+		return
+	var station_center: Vector2 = _active_station.global_position + Vector2(0.0, -8.0)
+	if _active_station is FunctionalBlock:
+		station_center = (_active_station as FunctionalBlock).get_interaction_center()
+	if not _is_within_reach(station_center):
+		InventoryManager.close_crafting_table()
+
+
+func _on_crafting_table_opened(station: Node2D) -> void:
+	_active_station = station
+	_set_hovered_functional_block(null)
+
+
+func _on_crafting_table_closed() -> void:
+	_active_station = null

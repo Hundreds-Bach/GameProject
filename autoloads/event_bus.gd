@@ -22,6 +22,12 @@ signal item_collected(item_data: Resource, amount: int)
 signal crafting_requested(recipe_data: Resource)
 
 @warning_ignore("unused_signal")
+signal crafting_table_opened(station: Node2D)
+
+@warning_ignore("unused_signal")
+signal crafting_table_closed()
+
+@warning_ignore("unused_signal")
 signal player_health_changed(current: int, max_health: int)
 
 @warning_ignore("unused_signal")

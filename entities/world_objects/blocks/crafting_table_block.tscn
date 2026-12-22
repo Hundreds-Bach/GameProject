@@ -1,16 +1,19 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://entities/world_objects/placed_block.gd" id="1_placed_gd"]
+[ext_resource type="Script" path="res://entities/world_objects/blocks/crafting_table_block.gd" id="1_table_gd"]
 [ext_resource type="Resource" path="res://data/harvestables/crafting_table_block.tres" id="2_block_data"]
 [ext_resource type="PackedScene" path="res://ui/world_durability_bar.tscn" id="3_bar_tscn"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
 size = Vector2(14, 10)
 
-[node name="CraftingTableBlock" type="StaticBody2D" groups=["harvestable", "crafting_table"]]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_click"]
+size = Vector2(16, 20)
+
+[node name="CraftingTableBlock" type="StaticBody2D" groups=["harvestable", "functional_block", "crafting_table"]]
 collision_layer = 1
 collision_mask = 0
-script = ExtResource("1_placed_gd")
+script = ExtResource("1_table_gd")
 data = ExtResource("2_block_data")
 bar_offset = Vector2(11, -10)
 
@@ -82,6 +85,17 @@ color = Color(0.32, 0.2, 0.1, 1)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_base")
+
+[node name="ClickArea" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ClickArea"]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_click")
 
 [node name="WorldDurabilityBar" parent="." instance=ExtResource("3_bar_tscn")]
 position = Vector2(11, -10)
