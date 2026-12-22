@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_hud_gd"]
+[ext_resource type="PackedScene" path="res://ui/inventory_slot_ui.tscn" id="2_slot_ui_tscn"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.11, 0.1, 0.09, 0.92)
@@ -160,3 +161,9 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.98, 0.96, 0.9, 1)
 theme_override_font_sizes/font_size = 9
 text = "Item"
+
+[node name="HeldItemCursor" parent="Root" instance=ExtResource("2_slot_ui_tscn")]
+visible = false
+z_index = 30
+layout_mode = 0
+mouse_filter = 2

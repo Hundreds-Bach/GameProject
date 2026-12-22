@@ -10,6 +10,12 @@ signal inventory_toggled(is_open: bool)
 signal hotbar_selection_changed(index: int, item_data: Resource)
 
 @warning_ignore("unused_signal")
+signal held_slot_changed()
+
+@warning_ignore("unused_signal")
+signal item_drop_requested(item_data: Resource, amount: int)
+
+@warning_ignore("unused_signal")
 signal item_collected(item_data: Resource, amount: int)
 
 @warning_ignore("unused_signal")

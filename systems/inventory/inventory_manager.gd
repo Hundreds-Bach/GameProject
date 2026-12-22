@@ -6,6 +6,9 @@ const TOTAL_SLOTS: int = 32
 
 var slots: Array[InventorySlot] = []
 var selected_hotbar_index: int = 0
+var held_slot: InventorySlot = InventorySlot.new()
+
+var _last_pickup_index: int = -1
 
 
 func _init() -> void:
@@ -18,6 +21,13 @@ func _initialize_slots() -> void:
 	slots.clear()
 	for _i: int in range(TOTAL_SLOTS):
 		slots.append(InventorySlot.new())
+
+
+func get_slot(index: int) -> InventorySlot:
+	_initialize_slots()
+	if index < 0 or index >= TOTAL_SLOTS:
+		return null
+	return slots[index]
 
 
 func select_hotbar_slot(index: int) -> void:
@@ -75,6 +85,7 @@ func remove_item(item: ItemData, amount: int) -> bool:
 		return false
 
 	_initialize_slots()
+	var prev_selected_item: ItemData = get_selected_item()
 
 	var total_available: int = 0
 	for slot: InventorySlot in slots:
@@ -96,7 +107,178 @@ func remove_item(item: ItemData, amount: int) -> bool:
 				slot.clear()
 
 	EventBus.inventory_updated.emit()
+	_emit_selection_if_changed(prev_selected_item)
 	return true
+
+
+func left_click_slot(slot_index: int) -> void:
+	var target: InventorySlot = get_slot(slot_index)
+	if target == null:
+		return
+
+	if held_slot.is_empty() and target.is_empty():
+		return
+
+	var prev_selected_item: ItemData = get_selected_item()
+
+	if held_slot.is_empty():
+		held_slot.item = target.item
+		held_slot.quantity = target.quantity
+		target.clear()
+		_last_pickup_index = slot_index
+	elif target.is_empty():
+		target.item = held_slot.item
+		target.quantity = held_slot.quantity
+		held_slot.clear()
+		_last_pickup_index = -1
+	elif target.can_stack(held_slot.item):
+		var max_stack: int = maxi(1, target.item.max_stack)
+		var space: int = max_stack - target.quantity
+		var to_move: int = mini(held_slot.quantity, space)
+		target.quantity += to_move
+		held_slot.quantity -= to_move
+		if held_slot.quantity <= 0:
+			held_slot.clear()
+			_last_pickup_index = -1
+	else:
+		var temp_item: ItemData = target.item
+		var temp_qty: int = target.quantity
+		target.item = held_slot.item
+		target.quantity = held_slot.quantity
+		held_slot.item = temp_item
+		held_slot.quantity = temp_qty
+		_last_pickup_index = slot_index
+
+	EventBus.inventory_updated.emit()
+	EventBus.held_slot_changed.emit()
+	_emit_selection_if_changed(prev_selected_item)
+
+
+func right_click_slot(slot_index: int) -> void:
+	var target: InventorySlot = get_slot(slot_index)
+	if target == null:
+		return
+
+	var prev_selected_item: ItemData = get_selected_item()
+	var changed: bool = false
+
+	if held_slot.is_empty():
+		if not target.is_empty():
+			var take_amount: int = int(ceil(float(target.quantity) / 2.0))
+			held_slot.item = target.item
+			held_slot.quantity = take_amount
+			target.quantity -= take_amount
+			if target.quantity <= 0:
+				target.clear()
+			_last_pickup_index = slot_index
+			changed = true
+	else:
+		if target.is_empty():
+			target.item = held_slot.item
+			target.quantity = 1
+			held_slot.quantity -= 1
+			if held_slot.quantity <= 0:
+				held_slot.clear()
+				_last_pickup_index = -1
+			changed = true
+		elif target.can_stack(held_slot.item):
+			target.quantity += 1
+			held_slot.quantity -= 1
+			if held_slot.quantity <= 0:
+				held_slot.clear()
+				_last_pickup_index = -1
+			changed = true
+
+	if changed:
+		EventBus.inventory_updated.emit()
+		EventBus.held_slot_changed.emit()
+		_emit_selection_if_changed(prev_selected_item)
+
+
+func quick_transfer_slot(slot_index: int) -> void:
+	var source: InventorySlot = get_slot(slot_index)
+	if source == null or source.is_empty():
+		return
+
+	var prev_selected_item: ItemData = get_selected_item()
+	var start_idx: int = HOTBAR_SIZE if slot_index < HOTBAR_SIZE else 0
+	var end_idx: int = TOTAL_SLOTS if slot_index < HOTBAR_SIZE else HOTBAR_SIZE
+
+	var item: ItemData = source.item
+	var max_stack: int = maxi(1, item.max_stack)
+	var remaining: int = source.quantity
+	var moved_any: bool = false
+
+	# 1. Stack into matching destination slots first
+	for i: int in range(start_idx, end_idx):
+		if remaining <= 0:
+			break
+		var dest: InventorySlot = slots[i]
+		if dest.can_stack(item):
+			var space: int = max_stack - dest.quantity
+			var to_move: int = mini(remaining, space)
+			if to_move > 0:
+				dest.quantity += to_move
+				remaining -= to_move
+				moved_any = true
+
+	# 2. Place remaining into empty destination slots
+	for i: int in range(start_idx, end_idx):
+		if remaining <= 0:
+			break
+		var dest: InventorySlot = slots[i]
+		if dest.is_empty():
+			var to_move: int = mini(remaining, max_stack)
+			dest.item = item
+			dest.quantity = to_move
+			remaining -= to_move
+			moved_any = true
+
+	if moved_any:
+		if remaining <= 0:
+			source.clear()
+		else:
+			source.quantity = remaining
+		EventBus.inventory_updated.emit()
+		_emit_selection_if_changed(prev_selected_item)
+
+
+func return_held_item() -> void:
+	if held_slot.is_empty():
+		_last_pickup_index = -1
+		return
+
+	var prev_selected_item: ItemData = get_selected_item()
+	var item: ItemData = held_slot.item
+	var remaining: int = held_slot.quantity
+	var max_stack: int = maxi(1, item.max_stack)
+	var origin_index: int = _last_pickup_index
+
+	held_slot.clear()
+	_last_pickup_index = -1
+
+	var origin_slot: InventorySlot = get_slot(origin_index)
+	if origin_slot != null:
+		if origin_slot.is_empty():
+			var to_place: int = mini(remaining, max_stack)
+			origin_slot.item = item
+			origin_slot.quantity = to_place
+			remaining -= to_place
+		elif origin_slot.can_stack(item):
+			var space: int = max_stack - origin_slot.quantity
+			var to_place: int = mini(remaining, space)
+			origin_slot.quantity += to_place
+			remaining -= to_place
+
+	if remaining > 0:
+		remaining = add_item(item, remaining)
+
+	if remaining > 0:
+		EventBus.item_drop_requested.emit(item, remaining)
+
+	EventBus.inventory_updated.emit()
+	EventBus.held_slot_changed.emit()
+	_emit_selection_if_changed(prev_selected_item)
 
 
 func get_hotbar_slots() -> Array[InventorySlot]:
@@ -123,3 +305,9 @@ func get_selected_item() -> ItemData:
 	if slot == null or slot.is_empty():
 		return null
 	return slot.item
+
+
+func _emit_selection_if_changed(prev_selected_item: ItemData) -> void:
+	var current_selected_item: ItemData = get_selected_item()
+	if prev_selected_item != current_selected_item:
+		EventBus.hotbar_selection_changed.emit(selected_hotbar_index, current_selected_item)
