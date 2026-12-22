@@ -83,6 +83,57 @@ focus_mode = 0
 mouse_filter = 2
 color = Color(0.92, 0.94, 0.96, 1)
 
+[node name="PickaxePlaceholder" type="Control" parent="Content"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Handle" type="ColorRect" parent="Content/PickaxePlaceholder"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 5.0
+offset_right = 11.0
+offset_bottom = 16.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.56, 0.36, 0.18, 1)
+
+[node name="Head" type="ColorRect" parent="Content/PickaxePlaceholder"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 6.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.54, 0.68, 0.8, 1)
+
+[node name="LeftTip" type="ColorRect" parent="Content/PickaxePlaceholder"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 5.0
+offset_right = 5.0
+offset_bottom = 8.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.76, 0.86, 0.94, 1)
+
+[node name="RightTip" type="ColorRect" parent="Content/PickaxePlaceholder"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 5.0
+offset_right = 17.0
+offset_bottom = 8.0
+focus_mode = 0
+mouse_filter = 2
+color = Color(0.76, 0.86, 0.94, 1)
+
 [node name="IconRect" type="TextureRect" parent="Content"]
 visible = false
 layout_mode = 1

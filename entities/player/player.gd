@@ -16,10 +16,13 @@ const FACING_INDICATOR_ORIGIN: Vector2 = Vector2(0.0, -10.0)
 var facing_direction: Vector2 = Vector2.DOWN
 var is_inventory_open: bool = false
 
+var _shake_tween: Tween = null
+
 @onready var _facing_indicator: Node2D = $Visuals/FacingIndicator
 @onready var _chop_arc: Polygon2D = $Visuals/ChopArc
 @onready var _pickup_area: Area2D = $PickupArea
 @onready var _pickup_shape: CollisionShape2D = $PickupArea/CollisionShape2D
+@onready var _camera: Camera2D = $Camera2D
 
 
 func _ready() -> void:
@@ -62,6 +65,36 @@ func show_chop_arc() -> void:
 
 func hide_chop_arc() -> void:
 	_chop_arc.visible = false
+
+
+func apply_recoil(away_dir: Vector2, strength: float = 95.0) -> void:
+	var push_dir: Vector2 = away_dir
+	if push_dir.length_squared() < 0.0001:
+		push_dir = -facing_direction
+	if push_dir.length_squared() < 0.0001:
+		push_dir = Vector2.UP
+	velocity = push_dir.normalized() * strength
+
+
+func trigger_camera_shake(intensity: float = 1.5, duration: float = 0.1) -> void:
+	if _camera == null:
+		return
+
+	if _shake_tween != null and _shake_tween.is_valid():
+		_shake_tween.kill()
+
+	_camera.offset = Vector2.ZERO
+	var step_count: int = 4
+	var step_time: float = maxf(0.015, duration / float(step_count))
+
+	_shake_tween = create_tween()
+	for _i: int in range(step_count):
+		var rand_offset: Vector2 = Vector2(
+			randf_range(-intensity, intensity),
+			randf_range(-intensity, intensity)
+		)
+		_shake_tween.tween_property(_camera, "offset", rand_offset, step_time)
+	_shake_tween.tween_callback(func() -> void: _camera.offset = Vector2.ZERO)
 
 
 func get_move_speed() -> float:

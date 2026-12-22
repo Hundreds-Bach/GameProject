@@ -2,7 +2,6 @@ class_name PlayerChopState
 extends State
 
 @export var chop_duration: float = 0.25
-@export var bare_hand_damage: int = 10
 
 var _remaining_time: float = 0.0
 
@@ -56,6 +55,9 @@ func _apply_directional_chop(player: Player) -> void:
 	var max_range_sq: float = player.chop_range * player.chop_range
 	var selected_item: ItemData = InventoryManager.get_selected_item()
 
+	var triggered_hard_hit: bool = false
+	var recoil_direction: Vector2 = -facing
+
 	var harvestables: Array[Node] = get_tree().get_nodes_in_group("harvestable")
 	for node: Node in harvestables:
 		if not (node is Node2D):
@@ -70,4 +72,13 @@ func _apply_directional_chop(player: Player) -> void:
 			if dot_value < cos_threshold:
 				continue
 		if target is HarvestableObject:
-			(target as HarvestableObject).apply_harvest_hit(selected_item, bare_hand_damage)
+			var result: Dictionary = (target as HarvestableObject).apply_harvest_hit(selected_item)
+			var effectiveness: int = int(result.get("effectiveness", HarvestableObject.HitEffectiveness.EFFECTIVE))
+			if effectiveness != HarvestableObject.HitEffectiveness.EFFECTIVE:
+				triggered_hard_hit = true
+				if dist_sq >= 0.0001:
+					recoil_direction = -dir_to_target.normalized()
+
+	if triggered_hard_hit:
+		player.apply_recoil(recoil_direction, 95.0)
+		player.trigger_camera_shake(1.5, 0.1)

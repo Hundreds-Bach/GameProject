@@ -18,6 +18,7 @@ var _cursor_style: StyleBoxEmpty = null
 @onready var _placeholder_rect: ColorRect = $Content/PlaceholderRect
 @onready var _placeholder_accent: ColorRect = $Content/PlaceholderRect/Accent
 @onready var _axe_placeholder: Control = $Content/AxePlaceholder
+@onready var _pickaxe_placeholder: Control = $Content/PickaxePlaceholder
 @onready var _quantity_label: Label = $Content/QuantityLabel
 
 
@@ -67,6 +68,7 @@ func set_slot_data(slot: InventorySlot) -> void:
 		_icon_rect.visible = false
 		_placeholder_rect.visible = false
 		_axe_placeholder.visible = false
+		_pickaxe_placeholder.visible = false
 		_quantity_label.text = ""
 		_quantity_label.visible = false
 		if had_item and not _is_cursor_mode:
@@ -80,15 +82,24 @@ func set_slot_data(slot: InventorySlot) -> void:
 		_icon_rect.visible = true
 		_placeholder_rect.visible = false
 		_axe_placeholder.visible = false
+		_pickaxe_placeholder.visible = false
 	elif item.id == "stone_axe" or item.tool_category == ItemData.ToolCategory.AXE:
 		_icon_rect.texture = null
 		_icon_rect.visible = false
 		_placeholder_rect.visible = false
 		_axe_placeholder.visible = true
+		_pickaxe_placeholder.visible = false
+	elif item.id == "stone_pickaxe" or item.tool_category == ItemData.ToolCategory.PICKAXE:
+		_icon_rect.texture = null
+		_icon_rect.visible = false
+		_placeholder_rect.visible = false
+		_axe_placeholder.visible = false
+		_pickaxe_placeholder.visible = true
 	else:
 		_icon_rect.texture = null
 		_icon_rect.visible = false
 		_axe_placeholder.visible = false
+		_pickaxe_placeholder.visible = false
 		var base_color: Color = _get_placeholder_color(item)
 		_placeholder_rect.color = base_color
 		_placeholder_accent.color = base_color.lightened(0.22)

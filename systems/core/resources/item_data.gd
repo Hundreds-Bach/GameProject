@@ -25,3 +25,4 @@ enum ToolCategory {
 @export var max_stack: int = 64
 @export var damage: int = 0
 @export var tool_power: int = 0
+@export var wrong_tool_power: int = 0

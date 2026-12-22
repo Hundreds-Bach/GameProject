@@ -13,3 +13,4 @@ tool_tier = 1
 max_stack = 1
 damage = 8
 tool_power = 30
+wrong_tool_power = 10
