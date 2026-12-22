@@ -9,9 +9,11 @@ var slot_index: int = -1
 var is_selected: bool = false
 
 var _is_cursor_mode: bool = false
+var _is_accent_border: bool = false
 var _current_item: ItemData = null
 var _normal_style: StyleBoxFlat = null
 var _selected_style: StyleBoxFlat = null
+var _accent_style: StyleBoxFlat = null
 var _cursor_style: StyleBoxEmpty = null
 
 @onready var _icon_rect: TextureRect = $Content/IconRect
@@ -114,6 +116,12 @@ func set_selected(selected: bool) -> void:
 		_apply_selection_style()
 
 
+func set_accent_border(enabled: bool) -> void:
+	_is_accent_border = enabled
+	if is_node_ready():
+		_apply_selection_style()
+
+
 func _hide_all_item_visuals() -> void:
 	_icon_rect.texture = null
 	_icon_rect.visible = false
@@ -147,16 +155,25 @@ func _build_styles() -> void:
 	_selected_style.border_color = Color(0.95, 0.78, 0.28, 1.0)
 	_selected_style.set_border_width_all(1)
 
+	_accent_style = StyleBoxFlat.new()
+	_accent_style.bg_color = Color(0.17, 0.16, 0.13, 0.95)
+	_accent_style.border_color = Color(0.78, 0.65, 0.36, 1.0)
+	_accent_style.set_border_width_all(1)
+
 	_cursor_style = StyleBoxEmpty.new()
 
 
 func _apply_selection_style() -> void:
-	if _normal_style == null or _selected_style == null or _cursor_style == null:
+	if _normal_style == null or _selected_style == null or _accent_style == null or _cursor_style == null:
 		_build_styles()
 	if _is_cursor_mode:
 		add_theme_stylebox_override("panel", _cursor_style)
+	elif is_selected:
+		add_theme_stylebox_override("panel", _selected_style)
+	elif _is_accent_border:
+		add_theme_stylebox_override("panel", _accent_style)
 	else:
-		add_theme_stylebox_override("panel", _selected_style if is_selected else _normal_style)
+		add_theme_stylebox_override("panel", _normal_style)
 
 
 func _get_placeholder_color(item: ItemData) -> Color:

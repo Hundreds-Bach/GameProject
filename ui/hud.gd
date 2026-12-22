@@ -10,12 +10,15 @@ var is_inventory_open: bool = false
 
 var _hotbar_slot_uis: Array[InventorySlotUI] = []
 var _main_slot_uis: Array[InventorySlotUI] = []
+var _crafting_2x2_slot_uis: Array[InventorySlotUI] = []
 var _hovered_slot_ui: InventorySlotUI = null
 var _selection_fade_tween: Tween = null
 
 @onready var _hotbar_row: HBoxContainer = $Root/HotbarPanel/HotbarMargin/HotbarRow
 @onready var _selected_item_label: Label = $Root/SelectedItemLabel
 @onready var _inventory_panel: PanelContainer = $Root/InventoryPanel
+@onready var _crafting_grid_2x2: GridContainer = $Root/InventoryPanel/InventoryMargin/InventoryVBox/CraftingSection/CraftingRow/CraftingGrid2x2
+@onready var _crafting_output_slot_ui: InventorySlotUI = $Root/InventoryPanel/InventoryMargin/InventoryVBox/CraftingSection/CraftingRow/CraftingOutputCenter/CraftingOutputSlot
 @onready var _inventory_grid: GridContainer = $Root/InventoryPanel/InventoryMargin/InventoryVBox/InventoryGrid
 @onready var _tooltip_panel: PanelContainer = $Root/TooltipPanel
 @onready var _tooltip_label: Label = $Root/TooltipPanel/TooltipMargin/TooltipLabel
@@ -89,14 +92,50 @@ func _build_slot_widgets() -> void:
 		_inventory_grid.add_child(slot_ui)
 		_main_slot_uis.append(slot_ui)
 
+	_crafting_2x2_slot_uis.clear()
+	for i: int in range(InventoryManager.CRAFTING_2X2_SIZE):
+		var slot_ui: InventorySlotUI = SLOT_SCENE.instantiate() as InventorySlotUI
+		slot_ui.slot_index = i
+		slot_ui.slot_hovered.connect(_on_slot_hovered)
+		slot_ui.slot_unhovered.connect(_on_slot_unhovered)
+		slot_ui.slot_clicked.connect(_on_crafting_2x2_slot_clicked)
+		_crafting_grid_2x2.add_child(slot_ui)
+		_crafting_2x2_slot_uis.append(slot_ui)
+
+	_crafting_output_slot_ui.slot_index = 0
+	_crafting_output_slot_ui.set_accent_border(true)
+	_crafting_output_slot_ui.slot_hovered.connect(_on_slot_hovered)
+	_crafting_output_slot_ui.slot_unhovered.connect(_on_slot_unhovered)
+	_crafting_output_slot_ui.slot_clicked.connect(_on_crafting_2x2_output_clicked)
+
 
 func _toggle_inventory() -> void:
 	is_inventory_open = not is_inventory_open
 	_inventory_panel.visible = is_inventory_open
 	if not is_inventory_open:
 		InventoryManager.return_held_item()
+		InventoryManager.clear_crafting_2x2_to_inventory()
 		_hide_tooltip()
 	EventBus.inventory_toggled.emit(is_inventory_open)
+
+
+func _on_crafting_2x2_slot_clicked(grid_index: int, button_index: int, shift_pressed: bool) -> void:
+	if not is_inventory_open:
+		return
+	if button_index == MOUSE_BUTTON_LEFT:
+		if shift_pressed:
+			InventoryManager.quick_transfer_crafting_2x2_slot(grid_index)
+		else:
+			InventoryManager.left_click_crafting_2x2_slot(grid_index)
+	elif button_index == MOUSE_BUTTON_RIGHT:
+		InventoryManager.right_click_crafting_2x2_slot(grid_index)
+
+
+func _on_crafting_2x2_output_clicked(_slot_index: int, button_index: int, shift_pressed: bool) -> void:
+	if not is_inventory_open:
+		return
+	if button_index == MOUSE_BUTTON_LEFT:
+		InventoryManager.click_crafting_2x2_output(shift_pressed)
 
 
 func _on_slot_clicked(slot_index: int, button_index: int, shift_pressed: bool) -> void:
@@ -125,6 +164,14 @@ func _refresh_ui() -> void:
 	for i: int in range(mini(_main_slot_uis.size(), main_slots.size())):
 		_main_slot_uis[i].set_slot_data(main_slots[i])
 		_main_slot_uis[i].set_selected(false)
+
+	var crafting_slots: Array[InventorySlot] = InventoryManager.get_crafting_2x2_slots()
+	for i: int in range(mini(_crafting_2x2_slot_uis.size(), crafting_slots.size())):
+		_crafting_2x2_slot_uis[i].set_slot_data(crafting_slots[i])
+		_crafting_2x2_slot_uis[i].set_selected(false)
+
+	_crafting_output_slot_ui.set_slot_data(InventoryManager.crafting_output_2x2)
+	_crafting_output_slot_ui.set_selected(false)
 
 	if not InventoryManager.held_slot.is_empty():
 		_hide_tooltip()
