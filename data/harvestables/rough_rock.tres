@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HarvestableData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/harvestable_data.gd" id="1_harvestable_data"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="2_stone_tres"]
+
+[resource]
+script = ExtResource("1_harvestable_data")
+id = "rough_rock"
+display_name = "Rough Rock"
+max_durability = 120
+preferred_tool = 2
+min_tool_tier = 0
+wrong_tool_multiplier = 0.25
+drop_item = ExtResource("2_stone_tres")
+drop_min = 2
+drop_max = 4

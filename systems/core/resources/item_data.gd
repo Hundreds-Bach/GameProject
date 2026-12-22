@@ -9,11 +9,19 @@ enum ItemType {
 	PLACEABLE,
 }
 
+enum ToolCategory {
+	NONE,
+	AXE,
+	PICKAXE,
+}
+
 @export var id: String = ""
 @export var display_name: String = ""
 @export_multiline var description: String = ""
 @export var icon: Texture2D = null
 @export var item_type: ItemType = ItemType.MATERIAL
+@export var tool_category: ToolCategory = ToolCategory.NONE
+@export var tool_tier: int = 0
 @export var max_stack: int = 64
 @export var damage: int = 0
 @export var tool_power: int = 0
