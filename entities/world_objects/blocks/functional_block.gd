@@ -6,7 +6,12 @@ const HIGHLIGHT_MODULATE: Color = Color(1.22, 1.20, 1.08, 1.0)
 var _is_highlighted: bool = false
 
 
+func _init() -> void:
+	allow_stacking_on_top = false
+
+
 func _ready() -> void:
+	allow_stacking_on_top = false
 	super._ready()
 	add_to_group("functional_block")
 
@@ -16,7 +21,7 @@ func interact(_player: Node) -> void:
 
 
 func get_interaction_center() -> Vector2:
-	return global_position + Vector2(0.0, -8.0)
+	return global_position + Vector2(0.0, -8.0 - float(stack_level) * stack_visual_step_px)
 
 
 func set_highlighted(enabled: bool) -> void:

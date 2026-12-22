@@ -1,6 +1,8 @@
 class_name HarvestableObject
 extends StaticBody2D
 
+signal destroyed(harvestable: HarvestableObject)
+
 enum HitEffectiveness {
 	EFFECTIVE,
 	INEFFECTIVE,
@@ -25,6 +27,7 @@ var current_durability: int = 0
 var _is_destroyed: bool = false
 var _hit_tween: Tween = null
 var _visuals: Node2D = null
+var _visuals_base_position: Vector2 = Vector2.ZERO
 var _durability_bar: WorldDurabilityBar = null
 
 
@@ -100,6 +103,7 @@ func apply_harvest_hit(tool_item: ItemData) -> Dictionary:
 	if current_durability <= 0:
 		_is_destroyed = true
 		_spawn_drops()
+		destroyed.emit(self)
 		queue_free()
 
 	return {"damage": dealt_damage, "effectiveness": effectiveness}
@@ -120,15 +124,15 @@ func _play_effective_feedback() -> void:
 	if _hit_tween != null and _hit_tween.is_valid():
 		_hit_tween.kill()
 
-	_visuals.position = Vector2.ZERO
+	_visuals.position = _visuals_base_position
 	_visuals.modulate = Color(1.55, 1.55, 1.55, 1.0)
 
 	_hit_tween = create_tween()
 	_hit_tween.set_parallel(true)
 	_hit_tween.tween_property(_visuals, "modulate", Color.WHITE, 0.14)
-	_hit_tween.tween_property(_visuals, "position:x", 3.0, 0.04)
-	_hit_tween.chain().tween_property(_visuals, "position:x", -3.0, 0.05)
-	_hit_tween.chain().tween_property(_visuals, "position:x", 0.0, 0.04)
+	_hit_tween.tween_property(_visuals, "position:x", _visuals_base_position.x + 3.0, 0.04)
+	_hit_tween.chain().tween_property(_visuals, "position:x", _visuals_base_position.x - 3.0, 0.05)
+	_hit_tween.chain().tween_property(_visuals, "position:x", _visuals_base_position.x, 0.04)
 
 
 func _play_ineffective_feedback() -> void:
@@ -138,19 +142,31 @@ func _play_ineffective_feedback() -> void:
 	if _hit_tween != null and _hit_tween.is_valid():
 		_hit_tween.kill()
 
-	_visuals.position = Vector2.ZERO
+	_visuals.position = _visuals_base_position
 	_visuals.modulate = Color(0.85, 0.88, 0.92, 1.0)
 
 	_hit_tween = create_tween()
 	_hit_tween.set_parallel(true)
 	_hit_tween.tween_property(_visuals, "modulate", Color.WHITE, 0.10)
-	_hit_tween.tween_property(_visuals, "position:x", 1.2, 0.025)
-	_hit_tween.chain().tween_property(_visuals, "position:x", -1.2, 0.025)
-	_hit_tween.chain().tween_property(_visuals, "position:x", 0.0, 0.025)
+	_hit_tween.tween_property(_visuals, "position:x", _visuals_base_position.x + 1.2, 0.025)
+	_hit_tween.chain().tween_property(_visuals, "position:x", _visuals_base_position.x - 1.2, 0.025)
+	_hit_tween.chain().tween_property(_visuals, "position:x", _visuals_base_position.x, 0.025)
+
+
+func _get_world_spawn_parent() -> Node:
+	return get_parent()
+
+
+func _get_world_spawn_position() -> Vector2:
+	return position
+
+
+func _get_hit_fx_offset() -> Vector2:
+	return Vector2.ZERO
 
 
 func _spawn_hit_sparks(effectiveness: HitEffectiveness) -> void:
-	var parent_node: Node = get_parent()
+	var parent_node: Node = _get_world_spawn_parent()
 	if parent_node == null:
 		return
 
@@ -159,12 +175,12 @@ func _spawn_hit_sparks(effectiveness: HitEffectiveness) -> void:
 	var spark_color: Color = COLOR_ROCK_SPARKS if is_rock else COLOR_WOOD_SPLINTERS
 	var count: int = 10 if effectiveness != HitEffectiveness.EFFECTIVE and is_rock else 7
 	sparks.configure(spark_color, count)
-	sparks.position = position + Vector2(0.0, -10.0)
+	sparks.position = _get_world_spawn_position() + Vector2(0.0, -10.0) + _get_hit_fx_offset()
 	parent_node.call_deferred("add_child", sparks)
 
 
 func _spawn_damage_popup(amount: int, effectiveness: HitEffectiveness) -> void:
-	var parent_node: Node = get_parent()
+	var parent_node: Node = _get_world_spawn_parent()
 	if parent_node == null:
 		return
 
@@ -176,7 +192,7 @@ func _spawn_damage_popup(amount: int, effectiveness: HitEffectiveness) -> void:
 		HitEffectiveness.REJECTED:
 			color = COLOR_REJECTED_POPUP
 	popup.setup(amount, color)
-	popup.position = position + Vector2(randf_range(-4.0, 4.0), -24.0)
+	popup.position = _get_world_spawn_position() + Vector2(randf_range(-4.0, 4.0), -24.0) + _get_hit_fx_offset()
 	parent_node.call_deferred("add_child", popup)
 
 
@@ -193,10 +209,11 @@ func _spawn_drops() -> void:
 	if resolved_drop == null:
 		return
 
-	var parent_node: Node = get_parent()
+	var parent_node: Node = _get_world_spawn_parent()
 	if parent_node == null:
 		return
 
+	var base_pos: Vector2 = _get_world_spawn_position()
 	var low: int = mini(data.drop_min, data.drop_max)
 	var high: int = maxi(data.drop_min, data.drop_max)
 	var drop_count: int = randi_range(maxi(0, low), maxi(0, high))
@@ -208,5 +225,5 @@ func _spawn_drops() -> void:
 		var angle: float = randf() * TAU
 		var distance: float = randf_range(6.0, maxf(6.0, drop_scatter_radius))
 		var offset: Vector2 = Vector2(cos(angle) * distance, sin(angle) * distance * 0.7)
-		drop.position = position + offset
+		drop.position = base_pos + offset
 		parent_node.call_deferred("add_child", drop)
