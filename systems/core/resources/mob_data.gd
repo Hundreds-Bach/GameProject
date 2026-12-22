@@ -24,3 +24,6 @@ enum BodyMaterial {
 @export var drop_item: ItemData = null
 @export var drop_min: int = 1
 @export var drop_max: int = 2
+@export var bonus_drop_item: ItemData = null
+@export var bonus_drop_min: int = 0
+@export var bonus_drop_max: int = 0

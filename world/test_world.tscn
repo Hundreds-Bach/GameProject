@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://entities/enemies/sheep.tscn" id="12_sheep_tscn"]
 [ext_resource type="PackedScene" path="res://entities/enemies/cow.tscn" id="13_cow_tscn"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wolf.tscn" id="14_wolf_tscn"]
+[ext_resource type="PackedScene" path="res://entities/enemies/ancient_golem.tscn" id="15_golem_tscn"]
 
 [node name="TestWorld" type="Node2D" unique_id=138794953]
 
@@ -99,6 +100,9 @@ position = Vector2(65, 80)
 
 [node name="Wolf2" parent="YSortContainer" instance=ExtResource("14_wolf_tscn")]
 position = Vector2(420, 225)
+
+[node name="AncientGolem1" parent="YSortContainer" instance=ExtResource("15_golem_tscn")]
+position = Vector2(455, 85)
 
 [node name="HUD" parent="." unique_id=1567317273 instance=ExtResource("3_hud_tscn")]
 

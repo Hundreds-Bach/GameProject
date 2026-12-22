@@ -25,6 +25,7 @@ var _cursor_style: StyleBoxEmpty = null
 @onready var _stick_placeholder: Control = $Content/StickPlaceholder
 @onready var _planks_placeholder: Control = $Content/PlanksPlaceholder
 @onready var _table_placeholder: Control = $Content/TablePlaceholder
+@onready var _core_placeholder: Control = $Content/CorePlaceholder
 @onready var _quantity_label: Label = $Content/QuantityLabel
 
 
@@ -96,6 +97,8 @@ func set_slot_data(slot: InventorySlot) -> void:
 		_planks_placeholder.visible = true
 	elif item.id == "crafting_table":
 		_table_placeholder.visible = true
+	elif item.id == "ancient_core":
+		_core_placeholder.visible = true
 	else:
 		var base_color: Color = _get_placeholder_color(item)
 		_placeholder_rect.color = base_color
@@ -132,6 +135,7 @@ func _hide_all_item_visuals() -> void:
 	_stick_placeholder.visible = false
 	_planks_placeholder.visible = false
 	_table_placeholder.visible = false
+	_core_placeholder.visible = false
 
 
 func _on_mouse_entered() -> void:
