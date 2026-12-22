@@ -26,6 +26,7 @@ func select_hotbar_slot(index: int) -> void:
 		return
 	selected_hotbar_index = clamped
 	EventBus.inventory_updated.emit()
+	EventBus.hotbar_selection_changed.emit(selected_hotbar_index, get_selected_item())
 
 
 func add_item(item: ItemData, amount: int) -> int:
@@ -33,6 +34,7 @@ func add_item(item: ItemData, amount: int) -> int:
 		return maxi(0, amount)
 
 	_initialize_slots()
+	var selected_was_empty: bool = slots[selected_hotbar_index].is_empty()
 	var max_stack: int = maxi(1, item.max_stack)
 	var remaining: int = amount
 	var changed: bool = false
@@ -62,6 +64,8 @@ func add_item(item: ItemData, amount: int) -> int:
 
 	if changed:
 		EventBus.inventory_updated.emit()
+		if selected_was_empty and not slots[selected_hotbar_index].is_empty():
+			EventBus.hotbar_selection_changed.emit(selected_hotbar_index, get_selected_item())
 
 	return remaining
 
