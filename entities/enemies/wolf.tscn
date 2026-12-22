@@ -1,0 +1,146 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/mob_base.gd" id="1_mob_base_gd"]
+[ext_resource type="Resource" path="res://data/enemies/wolf.tres" id="2_wolf_data"]
+[ext_resource type="Script" path="res://systems/combat/health_component.gd" id="3_health_gd"]
+[ext_resource type="Script" path="res://systems/core/state_machine/state_machine.gd" id="4_sm_gd"]
+[ext_resource type="Script" path="res://entities/enemies/states/mob_idle_state.gd" id="5_idle_gd"]
+[ext_resource type="Script" path="res://entities/enemies/states/mob_wander_state.gd" id="6_wander_gd"]
+[ext_resource type="Script" path="res://entities/enemies/states/mob_hurt_state.gd" id="7_hurt_gd"]
+[ext_resource type="Script" path="res://entities/enemies/states/mob_chase_state.gd" id="8_chase_gd"]
+[ext_resource type="Script" path="res://entities/enemies/states/mob_attack_state.gd" id="9_attack_gd"]
+[ext_resource type="PackedScene" path="res://ui/world_durability_bar.tscn" id="10_bar_tscn"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(14, 6)
+
+[node name="Wolf" type="CharacterBody2D" groups=["mob"]]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("1_mob_base_gd")
+data = ExtResource("2_wolf_data")
+health_bar_offset = Vector2(13, -13)
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="Shadow" type="ColorRect" parent="Visuals"]
+offset_left = -8.0
+offset_top = -3.0
+offset_right = 8.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.3)
+
+[node name="LegLeft" type="ColorRect" parent="Visuals"]
+offset_left = -6.0
+offset_top = -5.0
+offset_right = -3.0
+mouse_filter = 2
+color = Color(0.2, 0.21, 0.24, 1)
+
+[node name="LegRight" type="ColorRect" parent="Visuals"]
+offset_left = 3.0
+offset_top = -5.0
+offset_right = 6.0
+mouse_filter = 2
+color = Color(0.2, 0.21, 0.24, 1)
+
+[node name="Body" type="ColorRect" parent="Visuals"]
+offset_left = -8.0
+offset_top = -13.0
+offset_right = 8.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.32, 0.34, 0.38, 1)
+
+[node name="FurBack" type="ColorRect" parent="Visuals"]
+offset_left = -6.0
+offset_top = -15.0
+offset_right = 6.0
+offset_bottom = -11.0
+mouse_filter = 2
+color = Color(0.44, 0.46, 0.5, 1)
+
+[node name="EarLeft" type="ColorRect" parent="Visuals"]
+offset_left = -5.0
+offset_top = -17.0
+offset_right = -2.0
+offset_bottom = -13.0
+mouse_filter = 2
+color = Color(0.26, 0.28, 0.32, 1)
+
+[node name="EarRight" type="ColorRect" parent="Visuals"]
+offset_left = 2.0
+offset_top = -17.0
+offset_right = 5.0
+offset_bottom = -13.0
+mouse_filter = 2
+color = Color(0.26, 0.28, 0.32, 1)
+
+[node name="Snout" type="ColorRect" parent="Visuals"]
+offset_left = -3.0
+offset_top = -11.0
+offset_right = 3.0
+offset_bottom = -7.0
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="AggroEyes" type="Node2D" parent="Visuals"]
+visible = false
+
+[node name="EyeLeft" type="ColorRect" parent="Visuals/AggroEyes"]
+offset_left = -3.0
+offset_top = -13.0
+offset_right = -1.0
+offset_bottom = -11.0
+mouse_filter = 2
+color = Color(1, 0.18, 0.14, 1)
+
+[node name="EyeRight" type="ColorRect" parent="Visuals/AggroEyes"]
+offset_left = 1.0
+offset_top = -13.0
+offset_right = 3.0
+offset_bottom = -11.0
+mouse_filter = 2
+color = Color(1, 0.18, 0.14, 1)
+
+[node name="FacingIndicator" type="Node2D" parent="Visuals"]
+position = Vector2(0, 1)
+
+[node name="Dot" type="ColorRect" parent="Visuals/FacingIndicator"]
+offset_left = -1.0
+offset_top = -1.0
+offset_right = 1.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(0.98, 0.42, 0.28, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health_gd")
+
+[node name="WorldHealthBar" parent="." instance=ExtResource("10_bar_tscn")]
+position = Vector2(13, -13)
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("4_sm_gd")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("5_idle_gd")
+
+[node name="Wander" type="Node" parent="StateMachine"]
+script = ExtResource("6_wander_gd")
+
+[node name="Hurt" type="Node" parent="StateMachine"]
+script = ExtResource("7_hurt_gd")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("8_chase_gd")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("9_attack_gd")

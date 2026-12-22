@@ -18,6 +18,7 @@ var facing_direction: Vector2 = Vector2.DOWN
 var is_inventory_open: bool = false
 
 var _swing_cooldown_timer: float = 0.0
+var _spawn_position: Vector2 = Vector2.ZERO
 var _shake_tween: Tween = null
 var _hurt_flash_tween: Tween = null
 
@@ -32,6 +33,8 @@ var _hurt_flash_tween: Tween = null
 
 
 func _ready() -> void:
+	add_to_group("player")
+	_spawn_position = position
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_apply_pickup_radius()
 	_update_facing_indicator()
@@ -42,6 +45,7 @@ func _ready() -> void:
 			_health_component.current_health = stats.max_health
 		_health_component.health_changed.connect(_on_health_changed)
 		_health_component.damaged.connect(_on_damaged)
+		_health_component.died.connect(_on_died)
 		EventBus.player_health_changed.emit(_health_component.current_health, _health_component.max_health)
 	EventBus.inventory_toggled.connect(_on_inventory_toggled)
 	EventBus.item_drop_requested.connect(_on_item_drop_requested)
@@ -177,8 +181,18 @@ func _on_health_changed(current: int, max_hp: int) -> void:
 
 func _on_damaged(amount: int, knockback_dir: Vector2) -> void:
 	EventBus.entity_damaged.emit(self, amount, knockback_dir)
-	if _state_machine != null:
+	if _health_component != null and not _health_component.is_dead() and _state_machine != null:
 		_state_machine.transition_to("hurt", {"knockback_dir": knockback_dir})
+
+
+func _on_died() -> void:
+	velocity = Vector2.ZERO
+	position = _spawn_position
+	if _health_component != null:
+		_health_component.reset_health(1.0)
+	play_hurt_flash()
+	if _state_machine != null:
+		_state_machine.transition_to("idle")
 
 
 func _on_item_drop_requested(item_data: Resource, amount: int) -> void:

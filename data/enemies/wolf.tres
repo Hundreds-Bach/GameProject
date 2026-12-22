@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MobData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/mob_data.gd" id="1_mob_data"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="2_drop_item"]
+
+[resource]
+script = ExtResource("1_mob_data")
+id = "wolf"
+display_name = "Forest Wolf"
+body_material = 0
+is_hostile = true
+max_health = 55
+move_speed = 36.0
+flee_speed = 68.0
+chase_speed = 68.0
+aggro_radius = 90.0
+deaggro_radius = 150.0
+attack_range = 22.0
+attack_damage = 12
+attack_windup = 0.25
+attack_cooldown = 1.0
+knockback_resistance = 0.1
+drop_item = ExtResource("2_drop_item")
+drop_min = 1
+drop_max = 2

@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://data/items/stone_sword.tres" id="11_stone_sword_tres"]
 [ext_resource type="PackedScene" path="res://entities/enemies/sheep.tscn" id="12_sheep_tscn"]
 [ext_resource type="PackedScene" path="res://entities/enemies/cow.tscn" id="13_cow_tscn"]
+[ext_resource type="PackedScene" path="res://entities/enemies/wolf.tscn" id="14_wolf_tscn"]
 
 [node name="TestWorld" type="Node2D" unique_id=138794953]
 
@@ -92,6 +93,12 @@ position = Vector2(150, 235)
 
 [node name="Cow2" parent="YSortContainer" instance=ExtResource("13_cow_tscn")]
 position = Vector2(345, 70)
+
+[node name="Wolf1" parent="YSortContainer" instance=ExtResource("14_wolf_tscn")]
+position = Vector2(65, 80)
+
+[node name="Wolf2" parent="YSortContainer" instance=ExtResource("14_wolf_tscn")]
+position = Vector2(420, 225)
 
 [node name="HUD" parent="." unique_id=1567317273 instance=ExtResource("3_hud_tscn")]
 
