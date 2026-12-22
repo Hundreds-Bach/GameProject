@@ -1,0 +1,56 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://entities/player/player.gd" id="1_player_gd"]
+[ext_resource type="Script" path="res://systems/core/state_machine/state_machine.gd" id="2_sm_gd"]
+[ext_resource type="Script" path="res://entities/player/states/player_idle_state.gd" id="3_idle_gd"]
+[ext_resource type="Script" path="res://entities/player/states/player_move_state.gd" id="4_move_gd"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(10, 4)
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_player_gd")
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="Shadow" type="ColorRect" parent="Visuals"]
+offset_left = -6.0
+offset_top = -3.0
+offset_right = 6.0
+offset_bottom = 1.0
+color = Color(0, 0, 0, 0.3)
+
+[node name="Body" type="ColorRect" parent="Visuals"]
+offset_left = -6.0
+offset_top = -24.0
+offset_right = 6.0
+color = Color(0.24, 0.56, 0.78, 1)
+
+[node name="Head" type="ColorRect" parent="Visuals"]
+offset_left = -5.0
+offset_top = -24.0
+offset_right = 5.0
+offset_bottom = -16.0
+color = Color(0.92, 0.78, 0.62, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -12)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("2_sm_gd")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("3_idle_gd")
+
+[node name="Move" type="Node" parent="StateMachine"]
+script = ExtResource("4_move_gd")

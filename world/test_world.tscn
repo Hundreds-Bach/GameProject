@@ -1,0 +1,38 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="1_player_tscn"]
+[ext_resource type="PackedScene" path="res://entities/world_objects/placeholder_tree.tscn" id="2_tree_tscn"]
+
+[node name="TestWorld" type="Node2D"]
+
+[node name="Ground" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -400.0
+offset_top = -300.0
+offset_right = 880.0
+offset_bottom = 570.0
+color = Color(0.32, 0.39, 0.27, 1)
+
+[node name="YSortContainer" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="YSortContainer" instance=ExtResource("1_player_tscn")]
+position = Vector2(240, 140)
+
+[node name="PlaceholderTree1" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+position = Vector2(160, 120)
+
+[node name="PlaceholderTree2" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+position = Vector2(320, 115)
+
+[node name="PlaceholderTree3" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+position = Vector2(240, 210)
+
+[node name="PlaceholderTree4" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+position = Vector2(115, 200)
+
+[node name="PlaceholderTree5" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+position = Vector2(365, 205)
+
+[node name="PlaceholderTree6" parent="YSortContainer" instance=ExtResource("2_tree_tscn")]
+position = Vector2(240, 65)
