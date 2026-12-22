@@ -3,14 +3,18 @@ extends CanvasLayer
 
 const SLOT_SCENE: PackedScene = preload("res://ui/inventory_slot_ui.tscn")
 const TOOLTIP_MARGIN: float = 4.0
+const SELECTION_HOLD_DURATION: float = 1.5
+const SELECTION_FADE_DURATION: float = 0.4
 
 var is_inventory_open: bool = false
 
 var _hotbar_slot_uis: Array[InventorySlotUI] = []
 var _main_slot_uis: Array[InventorySlotUI] = []
 var _hovered_slot_ui: InventorySlotUI = null
+var _selection_fade_tween: Tween = null
 
 @onready var _hotbar_row: HBoxContainer = $Root/HotbarPanel/HotbarMargin/HotbarRow
+@onready var _selected_item_label: Label = $Root/SelectedItemLabel
 @onready var _inventory_panel: PanelContainer = $Root/InventoryPanel
 @onready var _inventory_grid: GridContainer = $Root/InventoryPanel/InventoryMargin/InventoryVBox/InventoryGrid
 @onready var _tooltip_panel: PanelContainer = $Root/TooltipPanel
@@ -22,7 +26,9 @@ func _ready() -> void:
 	is_inventory_open = false
 	_inventory_panel.visible = false
 	_hide_tooltip()
+	_hide_selected_item_label()
 	EventBus.inventory_updated.connect(_refresh_ui)
+	EventBus.hotbar_selection_changed.connect(_on_hotbar_selection_changed)
 	_refresh_ui()
 
 
@@ -134,3 +140,29 @@ func _hide_tooltip() -> void:
 	_hovered_slot_ui = null
 	if _tooltip_panel != null:
 		_tooltip_panel.visible = false
+
+
+func _on_hotbar_selection_changed(_index: int, item_data: Resource) -> void:
+	if _selection_fade_tween != null and _selection_fade_tween.is_valid():
+		_selection_fade_tween.kill()
+
+	if item_data is ItemData:
+		var item: ItemData = item_data as ItemData
+		var label_text: String = item.display_name if not item.display_name.is_empty() else item.id
+		_selected_item_label.text = label_text
+		_selected_item_label.modulate.a = 1.0
+		_selected_item_label.visible = true
+
+		_selection_fade_tween = create_tween()
+		_selection_fade_tween.tween_interval(SELECTION_HOLD_DURATION)
+		_selection_fade_tween.tween_property(_selected_item_label, "modulate:a", 0.0, SELECTION_FADE_DURATION)
+		_selection_fade_tween.tween_callback(_hide_selected_item_label)
+	else:
+		_hide_selected_item_label()
+
+
+func _hide_selected_item_label() -> void:
+	if _selected_item_label != null:
+		_selected_item_label.visible = false
+		_selected_item_label.text = ""
+		_selected_item_label.modulate.a = 0.0
