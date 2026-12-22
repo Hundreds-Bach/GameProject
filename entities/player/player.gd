@@ -17,13 +17,18 @@ const FACING_INDICATOR_ORIGIN: Vector2 = Vector2(0.0, -10.0)
 var facing_direction: Vector2 = Vector2.DOWN
 var is_inventory_open: bool = false
 
+var _swing_cooldown_timer: float = 0.0
 var _shake_tween: Tween = null
+var _hurt_flash_tween: Tween = null
 
+@onready var _visuals: Node2D = $Visuals
 @onready var _facing_indicator: Node2D = $Visuals/FacingIndicator
 @onready var _chop_arc: Polygon2D = $Visuals/ChopArc
 @onready var _pickup_area: Area2D = $PickupArea
 @onready var _pickup_shape: CollisionShape2D = $PickupArea/CollisionShape2D
 @onready var _camera: Camera2D = $Camera2D
+@onready var _health_component: HealthComponent = $HealthComponent
+@onready var _state_machine: StateMachine = $StateMachine
 
 
 func _ready() -> void:
@@ -31,8 +36,20 @@ func _ready() -> void:
 	_apply_pickup_radius()
 	_update_facing_indicator()
 	_chop_arc.visible = false
+	if _health_component != null:
+		if stats != null and stats.max_health > 0:
+			_health_component.max_health = stats.max_health
+			_health_component.current_health = stats.max_health
+		_health_component.health_changed.connect(_on_health_changed)
+		_health_component.damaged.connect(_on_damaged)
+		EventBus.player_health_changed.emit(_health_component.current_health, _health_component.max_health)
 	EventBus.inventory_toggled.connect(_on_inventory_toggled)
 	EventBus.item_drop_requested.connect(_on_item_drop_requested)
+
+
+func _physics_process(delta: float) -> void:
+	if _swing_cooldown_timer > 0.0:
+		_swing_cooldown_timer = maxf(0.0, _swing_cooldown_timer - delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -66,6 +83,30 @@ func show_chop_arc() -> void:
 
 func hide_chop_arc() -> void:
 	_chop_arc.visible = false
+
+
+func can_swing() -> bool:
+	return _swing_cooldown_timer <= 0.0
+
+
+func start_swing_cooldown(duration: float) -> void:
+	_swing_cooldown_timer = maxf(0.05, duration)
+
+
+func take_damage(amount: int, knockback_dir: Vector2 = Vector2.ZERO) -> bool:
+	if _health_component == null:
+		return false
+	return _health_component.take_damage(amount, knockback_dir)
+
+
+func play_hurt_flash() -> void:
+	if _visuals == null:
+		return
+	if _hurt_flash_tween != null and _hurt_flash_tween.is_valid():
+		_hurt_flash_tween.kill()
+	_visuals.modulate = Color(1.6, 0.45, 0.45, 1.0)
+	_hurt_flash_tween = create_tween()
+	_hurt_flash_tween.tween_property(_visuals, "modulate", Color.WHITE, 0.18)
 
 
 func apply_recoil(away_dir: Vector2, strength: float = 95.0) -> void:
@@ -128,6 +169,16 @@ func _update_facing_indicator() -> void:
 
 func _on_inventory_toggled(is_open: bool) -> void:
 	is_inventory_open = is_open
+
+
+func _on_health_changed(current: int, max_hp: int) -> void:
+	EventBus.player_health_changed.emit(current, max_hp)
+
+
+func _on_damaged(amount: int, knockback_dir: Vector2) -> void:
+	EventBus.entity_damaged.emit(self, amount, knockback_dir)
+	if _state_machine != null:
+		_state_machine.transition_to("hurt", {"knockback_dir": knockback_dir})
 
 
 func _on_item_drop_requested(item_data: Resource, amount: int) -> void:

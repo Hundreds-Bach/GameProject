@@ -13,7 +13,7 @@ func handle_input(event: InputEvent) -> void:
 	if player == null:
 		return
 
-	if event.is_action_pressed("attack") and not InventoryManager.is_any_ui_open():
+	if event.is_action_pressed("attack") and not InventoryManager.is_any_ui_open() and player.can_swing():
 		transitioned.emit(self, "chop")
 		get_viewport().set_input_as_handled()
 

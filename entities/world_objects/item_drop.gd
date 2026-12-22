@@ -60,6 +60,8 @@ func _apply_visual_color() -> void:
 			_box.color = Color(0.80, 0.86, 0.92, 1.0)
 		"stone_pickaxe":
 			_box.color = Color(0.52, 0.72, 0.86, 1.0)
+		"stone_sword":
+			_box.color = Color(0.84, 0.88, 0.92, 1.0)
 		_:
 			var hash_val: int = absi(item_data.id.hash())
 			var hue: float = float(hash_val % 100) / 100.0

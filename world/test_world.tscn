@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/items/stone_axe.tres" id="8_stone_axe_tres"]
 [ext_resource type="Resource" path="res://data/items/stone_pickaxe.tres" id="9_stone_pickaxe_tres"]
 [ext_resource type="PackedScene" path="res://systems/world/placement_system.tscn" id="10_placement_tscn"]
+[ext_resource type="Resource" path="res://data/items/stone_sword.tres" id="11_stone_sword_tres"]
 
 [node name="TestWorld" type="Node2D" unique_id=138794953]
 
@@ -72,6 +73,11 @@ item_data = ExtResource("8_stone_axe_tres")
 [node name="ItemDropStonePickaxe" parent="YSortContainer" unique_id=1794521651 instance=ExtResource("4_item_drop_tscn")]
 position = Vector2(240, 162)
 item_data = ExtResource("9_stone_pickaxe_tres")
+
+[node name="ItemDropStoneSword" parent="YSortContainer" instance=ExtResource("4_item_drop_tscn")]
+position = Vector2(215, 122)
+item_data = ExtResource("11_stone_sword_tres")
+quantity = 1
 
 [node name="HUD" parent="." unique_id=1567317273 instance=ExtResource("3_hud_tscn")]
 

@@ -1,10 +1,12 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://entities/player/player.gd" id="1_player_gd"]
 [ext_resource type="Script" path="res://systems/core/state_machine/state_machine.gd" id="2_sm_gd"]
 [ext_resource type="Script" path="res://entities/player/states/player_idle_state.gd" id="3_idle_gd"]
 [ext_resource type="Script" path="res://entities/player/states/player_move_state.gd" id="4_move_gd"]
 [ext_resource type="Script" path="res://entities/player/states/player_chop_state.gd" id="5_chop_gd"]
+[ext_resource type="Script" path="res://systems/combat/health_component.gd" id="6_health_gd"]
+[ext_resource type="Script" path="res://entities/player/states/player_hurt_state.gd" id="7_hurt_gd"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 4)
@@ -91,3 +93,9 @@ script = ExtResource("4_move_gd")
 
 [node name="Chop" type="Node" parent="StateMachine"]
 script = ExtResource("5_chop_gd")
+
+[node name="Hurt" type="Node" parent="StateMachine"]
+script = ExtResource("7_hurt_gd")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("6_health_gd")

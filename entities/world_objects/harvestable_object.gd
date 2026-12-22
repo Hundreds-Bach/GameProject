@@ -59,6 +59,19 @@ func apply_harvest_hit(tool_item: ItemData) -> Dictionary:
 	var attacker_tier: int = tool_item.tool_tier if tool_item != null else 0
 	var attacker_category: ItemData.ToolCategory = tool_item.tool_category if tool_item != null else ItemData.ToolCategory.NONE
 
+	# Strict rock-immunity: Bare hands, non-tools, and Swords deal 0 (REJECTED) to PICKAXE resources
+	if data.preferred_tool == ItemData.ToolCategory.PICKAXE and (
+		tool_item == null
+		or attacker_category == ItemData.ToolCategory.NONE
+		or attacker_category == ItemData.ToolCategory.SWORD
+	):
+		_play_ineffective_feedback()
+		if _durability_bar != null:
+			_durability_bar.flash_rejected()
+		_spawn_hit_sparks(HitEffectiveness.REJECTED)
+		_spawn_damage_popup(0, HitEffectiveness.REJECTED)
+		return {"damage": 0, "effectiveness": HitEffectiveness.REJECTED}
+
 	if attacker_tier < data.min_tool_tier:
 		_play_ineffective_feedback()
 		if _durability_bar != null:
@@ -70,7 +83,7 @@ func apply_harvest_hit(tool_item: ItemData) -> Dictionary:
 	var dealt_damage: int = 0
 	var effectiveness: HitEffectiveness = HitEffectiveness.INEFFECTIVE
 
-	if tool_item != null and tool_item.tool_power > 0:
+	if tool_item != null and tool_item.tool_power > 0 and attacker_category != ItemData.ToolCategory.SWORD:
 		if data.preferred_tool == ItemData.ToolCategory.NONE or attacker_category == data.preferred_tool:
 			dealt_damage = tool_item.tool_power
 			effectiveness = HitEffectiveness.EFFECTIVE
@@ -81,10 +94,8 @@ func apply_harvest_hit(tool_item: ItemData) -> Dictionary:
 				dealt_damage = maxi(1, int(round(float(tool_item.tool_power) * data.wrong_tool_multiplier)))
 			effectiveness = HitEffectiveness.INEFFECTIVE
 	else:
-		if data.preferred_tool == ItemData.ToolCategory.PICKAXE:
-			dealt_damage = BARE_HAND_HARD_DAMAGE
-		else:
-			dealt_damage = BARE_HAND_SOFT_DAMAGE
+		# Bare-handed, non-tool, or Sword against soft resources (AXE / NONE)
+		dealt_damage = BARE_HAND_SOFT_DAMAGE
 		effectiveness = HitEffectiveness.INEFFECTIVE
 
 	current_durability = maxi(0, current_durability - dealt_damage)
