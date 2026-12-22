@@ -120,12 +120,59 @@ focus_mode = 0
 mouse_filter = 2
 theme_override_constants/separation = 3
 
+[node name="CraftingSection" type="VBoxContainer" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="CraftingTitle" type="Label" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox/CraftingSection"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 8
+text = "Crafting"
+horizontal_alignment = 1
+
+[node name="CraftingRow" type="HBoxContainer" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox/CraftingSection"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CraftingGrid2x2" type="GridContainer" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox/CraftingSection/CraftingRow"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="ArrowLabel" type="Label" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox/CraftingSection/CraftingRow"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.8, 0.66, 1)
+theme_override_font_sizes/font_size = 10
+text = "->"
+vertical_alignment = 1
+
+[node name="CraftingOutputCenter" type="CenterContainer" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox/CraftingSection/CraftingRow"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+
+[node name="CraftingOutputSlot" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox/CraftingSection/CraftingRow/CraftingOutputCenter" instance=ExtResource("2_slot_ui_tscn")]
+layout_mode = 2
+
 [node name="TitleLabel" type="Label" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox"]
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.9, 0.78, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Inventory"
 horizontal_alignment = 1
 
