@@ -1,25 +1,20 @@
 class_name RecipeData
 extends Resource
 
-const GRID_SIZE: int = 3
-const SLOT_COUNT: int = 9
-
 @export var recipe_id: String = ""
 @export var output_item: ItemData = null
 @export var output_amount: int = 1
 @export var is_shaped: bool = true
-@export var ingredients_grid: Array[ItemData] = [
-	null, null, null,
-	null, null, null,
-	null, null, null,
-]
+@export var allow_horizontal_mirror: bool = true
+@export_range(1, 3) var grid_width: int = 3
+@export_range(1, 3) var grid_height: int = 3
+@export var ingredients: Array[ItemData] = []
 
 
-func get_slot(row: int, col: int) -> ItemData:
-	if row < 0 or row >= GRID_SIZE or col < 0 or col >= GRID_SIZE:
-		push_warning("RecipeData.get_slot: out-of-bounds (%d, %d) in recipe '%s'." % [row, col, recipe_id])
+func get_shaped_ingredient(row: int, col: int) -> ItemData:
+	if row < 0 or row >= grid_height or col < 0 or col >= grid_width:
 		return null
-	var index: int = row * GRID_SIZE + col
-	if index >= ingredients_grid.size():
+	var index: int = row * grid_width + col
+	if index >= ingredients.size():
 		return null
-	return ingredients_grid[index]
+	return ingredients[index]

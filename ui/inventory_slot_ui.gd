@@ -19,6 +19,10 @@ var _cursor_style: StyleBoxEmpty = null
 @onready var _placeholder_accent: ColorRect = $Content/PlaceholderRect/Accent
 @onready var _axe_placeholder: Control = $Content/AxePlaceholder
 @onready var _pickaxe_placeholder: Control = $Content/PickaxePlaceholder
+@onready var _sword_placeholder: Control = $Content/SwordPlaceholder
+@onready var _stick_placeholder: Control = $Content/StickPlaceholder
+@onready var _planks_placeholder: Control = $Content/PlanksPlaceholder
+@onready var _table_placeholder: Control = $Content/TablePlaceholder
 @onready var _quantity_label: Label = $Content/QuantityLabel
 
 
@@ -64,11 +68,7 @@ func set_slot_data(slot: InventorySlot) -> void:
 	if slot == null or slot.is_empty():
 		var had_item: bool = _current_item != null
 		_current_item = null
-		_icon_rect.texture = null
-		_icon_rect.visible = false
-		_placeholder_rect.visible = false
-		_axe_placeholder.visible = false
-		_pickaxe_placeholder.visible = false
+		_hide_all_item_visuals()
 		_quantity_label.text = ""
 		_quantity_label.visible = false
 		if had_item and not _is_cursor_mode:
@@ -77,29 +77,24 @@ func set_slot_data(slot: InventorySlot) -> void:
 
 	var item: ItemData = slot.item
 	_current_item = item
+	_hide_all_item_visuals()
+
 	if item.icon != null:
 		_icon_rect.texture = item.icon
 		_icon_rect.visible = true
-		_placeholder_rect.visible = false
-		_axe_placeholder.visible = false
-		_pickaxe_placeholder.visible = false
 	elif item.id == "stone_axe" or item.tool_category == ItemData.ToolCategory.AXE:
-		_icon_rect.texture = null
-		_icon_rect.visible = false
-		_placeholder_rect.visible = false
 		_axe_placeholder.visible = true
-		_pickaxe_placeholder.visible = false
 	elif item.id == "stone_pickaxe" or item.tool_category == ItemData.ToolCategory.PICKAXE:
-		_icon_rect.texture = null
-		_icon_rect.visible = false
-		_placeholder_rect.visible = false
-		_axe_placeholder.visible = false
 		_pickaxe_placeholder.visible = true
+	elif item.id == "stone_sword" or item.item_type == ItemData.ItemType.WEAPON:
+		_sword_placeholder.visible = true
+	elif item.id == "wooden_stick":
+		_stick_placeholder.visible = true
+	elif item.id == "ancient_planks":
+		_planks_placeholder.visible = true
+	elif item.id == "crafting_table":
+		_table_placeholder.visible = true
 	else:
-		_icon_rect.texture = null
-		_icon_rect.visible = false
-		_axe_placeholder.visible = false
-		_pickaxe_placeholder.visible = false
 		var base_color: Color = _get_placeholder_color(item)
 		_placeholder_rect.color = base_color
 		_placeholder_accent.color = base_color.lightened(0.22)
@@ -117,6 +112,18 @@ func set_selected(selected: bool) -> void:
 	is_selected = selected
 	if is_node_ready():
 		_apply_selection_style()
+
+
+func _hide_all_item_visuals() -> void:
+	_icon_rect.texture = null
+	_icon_rect.visible = false
+	_placeholder_rect.visible = false
+	_axe_placeholder.visible = false
+	_pickaxe_placeholder.visible = false
+	_sword_placeholder.visible = false
+	_stick_placeholder.visible = false
+	_planks_placeholder.visible = false
+	_table_placeholder.visible = false
 
 
 func _on_mouse_entered() -> void:
