@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MobData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/mob_data.gd" id="1_mob_data"]
+[ext_resource type="Resource" path="res://data/items/ancient_core.tres" id="2_core_item"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="3_stone_item"]
+
+[resource]
+script = ExtResource("1_mob_data")
+id = "ancient_golem"
+display_name = "Ancient Golem"
+body_material = 1
+is_hostile = true
+max_health = 160
+move_speed = 20.0
+flee_speed = 20.0
+chase_speed = 36.0
+aggro_radius = 100.0
+deaggro_radius = 165.0
+attack_range = 32.0
+attack_damage = 25
+attack_windup = 0.7
+attack_cooldown = 1.6
+knockback_resistance = 0.75
+drop_item = ExtResource("2_core_item")
+drop_min = 1
+drop_max = 1
+bonus_drop_item = ExtResource("3_stone_item")
+bonus_drop_min = 2
+bonus_drop_max = 3

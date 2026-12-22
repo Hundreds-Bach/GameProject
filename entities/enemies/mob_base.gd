@@ -8,6 +8,7 @@ const COLOR_HEALTH_LOW: Color = Color(0.752941, 0.223529, 0.168627, 1.0) # #C039
 const COLOR_EFFECTIVE_POPUP: Color = Color(1.0, 0.96, 0.72, 1.0)
 const COLOR_INEFFECTIVE_POPUP: Color = Color(0.72, 0.76, 0.80, 1.0)
 const COLOR_METALLIC_SPARKS: Color = Color(0.95, 0.90, 0.58, 1.0)
+const COLOR_ROCK_CHIPS: Color = Color(0.66, 0.69, 0.73, 1.0)
 const DEFAULT_ACCELERATION: float = 380.0
 const DEFAULT_FRICTION: float = 460.0
 const DEFAULT_KNOCKBACK_IMPULSE: float = 135.0
@@ -199,8 +200,11 @@ func apply_combat_hit(weapon: ItemData, knockback_dir: Vector2) -> Dictionary:
 		_health_bar.set_durability(_health_component.current_health, _health_component.max_health, is_muted)
 
 	_spawn_damage_popup(dealt_damage, effectiveness)
-	if data.body_material == MobData.BodyMaterial.STONE and is_muted:
-		_spawn_metallic_sparks()
+	if data.body_material == MobData.BodyMaterial.STONE:
+		if is_muted:
+			_spawn_sparks(COLOR_METALLIC_SPARKS, 9)
+		else:
+			_spawn_sparks(COLOR_ROCK_CHIPS, 12)
 	play_hit_flash()
 
 	if not _health_component.is_dead() and _state_machine != null:
@@ -247,12 +251,12 @@ func _spawn_damage_popup(amount: int, effectiveness: int) -> void:
 	parent_node.call_deferred("add_child", popup)
 
 
-func _spawn_metallic_sparks() -> void:
+func _spawn_sparks(spark_color: Color, count: int) -> void:
 	var parent_node: Node = get_parent()
 	if parent_node == null:
 		return
 	var sparks: HitSparks = HitSparks.new()
-	sparks.configure(COLOR_METALLIC_SPARKS, 9)
+	sparks.configure(spark_color, count)
 	sparks.position = position + Vector2(0.0, -10.0)
 	parent_node.call_deferred("add_child", sparks)
 
@@ -266,19 +270,26 @@ func _on_died() -> void:
 
 
 func _spawn_drops() -> void:
-	if data == null or data.drop_item == null:
+	if data == null:
+		return
+	_spawn_drop_group(data.drop_item, data.drop_min, data.drop_max)
+	_spawn_drop_group(data.bonus_drop_item, data.bonus_drop_min, data.bonus_drop_max)
+
+
+func _spawn_drop_group(item: ItemData, min_count: int, max_count: int) -> void:
+	if item == null:
 		return
 	var parent_node: Node = get_parent()
 	if parent_node == null:
 		return
 
-	var low: int = mini(data.drop_min, data.drop_max)
-	var high: int = maxi(data.drop_min, data.drop_max)
+	var low: int = mini(min_count, max_count)
+	var high: int = maxi(min_count, max_count)
 	var drop_count: int = randi_range(maxi(0, low), maxi(0, high))
 
 	for _i: int in range(drop_count):
 		var drop: ItemDrop = ITEM_DROP_SCENE.instantiate() as ItemDrop
-		drop.item_data = data.drop_item
+		drop.item_data = item
 		drop.quantity = 1
 		var angle: float = randf() * TAU
 		var distance: float = randf_range(5.0, maxf(5.0, drop_scatter_radius))
