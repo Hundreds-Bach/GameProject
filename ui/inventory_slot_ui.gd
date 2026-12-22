@@ -1,22 +1,33 @@
 class_name InventorySlotUI
 extends PanelContainer
 
+signal slot_hovered(slot_ui: InventorySlotUI, item: ItemData)
+signal slot_unhovered(slot_ui: InventorySlotUI)
+
 var is_selected: bool = false
 
+var _current_item: ItemData = null
 var _normal_style: StyleBoxFlat = null
 var _selected_style: StyleBoxFlat = null
 
 @onready var _icon_rect: TextureRect = $Content/IconRect
 @onready var _placeholder_rect: ColorRect = $Content/PlaceholderRect
-@onready var _name_label: Label = $Content/NameLabel
+@onready var _placeholder_accent: ColorRect = $Content/PlaceholderRect/Accent
 @onready var _quantity_label: Label = $Content/QuantityLabel
 
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_entered.connect(_on_mouse_entered)
+	mouse_exited.connect(_on_mouse_exited)
 	_build_styles()
 	_apply_selection_style()
 	set_slot_data(null)
+
+
+func get_current_item() -> ItemData:
+	return _current_item
 
 
 func set_slot_data(slot: InventorySlot) -> void:
@@ -24,28 +35,30 @@ func set_slot_data(slot: InventorySlot) -> void:
 		return
 
 	if slot == null or slot.is_empty():
+		var had_item: bool = _current_item != null
+		_current_item = null
 		_icon_rect.texture = null
 		_icon_rect.visible = false
 		_placeholder_rect.visible = false
-		_name_label.text = ""
-		_name_label.visible = false
 		_quantity_label.text = ""
 		_quantity_label.visible = false
+		if had_item:
+			slot_unhovered.emit(self)
 		return
 
 	var item: ItemData = slot.item
+	_current_item = item
 	if item.icon != null:
 		_icon_rect.texture = item.icon
 		_icon_rect.visible = true
 		_placeholder_rect.visible = false
-		_name_label.visible = false
 	else:
 		_icon_rect.texture = null
 		_icon_rect.visible = false
-		_placeholder_rect.color = _get_placeholder_color(item)
+		var base_color: Color = _get_placeholder_color(item)
+		_placeholder_rect.color = base_color
+		_placeholder_accent.color = base_color.lightened(0.22)
 		_placeholder_rect.visible = true
-		_name_label.text = _get_short_name(item)
-		_name_label.visible = true
 
 	if slot.quantity > 1:
 		_quantity_label.text = str(slot.quantity)
@@ -61,6 +74,15 @@ func set_selected(selected: bool) -> void:
 		_apply_selection_style()
 
 
+func _on_mouse_entered() -> void:
+	if _current_item != null:
+		slot_hovered.emit(self, _current_item)
+
+
+func _on_mouse_exited() -> void:
+	slot_unhovered.emit(self)
+
+
 func _build_styles() -> void:
 	_normal_style = StyleBoxFlat.new()
 	_normal_style.bg_color = Color(0.14, 0.13, 0.12, 0.92)
@@ -70,7 +92,7 @@ func _build_styles() -> void:
 	_selected_style = StyleBoxFlat.new()
 	_selected_style.bg_color = Color(0.22, 0.20, 0.16, 0.96)
 	_selected_style.border_color = Color(0.95, 0.78, 0.28, 1.0)
-	_selected_style.set_border_width_all(2)
+	_selected_style.set_border_width_all(1)
 
 
 func _apply_selection_style() -> void:
@@ -79,15 +101,13 @@ func _apply_selection_style() -> void:
 	add_theme_stylebox_override("panel", _selected_style if is_selected else _normal_style)
 
 
-func _get_short_name(item: ItemData) -> String:
-	var source: String = item.display_name if not item.display_name.is_empty() else item.id
-	var trimmed: String = source.strip_edges()
-	if trimmed.length() <= 5:
-		return trimmed
-	return trimmed.substr(0, 4)
-
-
 func _get_placeholder_color(item: ItemData) -> Color:
+	match item.id:
+		"wood":
+			return Color(0.58, 0.36, 0.18, 1.0)
+		"stone":
+			return Color(0.60, 0.64, 0.68, 1.0)
+
 	match item.item_type:
 		ItemData.ItemType.TOOL:
 			return Color(0.38, 0.50, 0.62, 1.0)
@@ -100,4 +120,4 @@ func _get_placeholder_color(item: ItemData) -> Color:
 		_:
 			var hash_val: int = absi(item.id.hash())
 			var hue: float = float(hash_val % 100) / 100.0
-			return Color.from_hsv(hue, 0.35, 0.52, 1.0)
+			return Color.from_hsv(hue, 0.40, 0.58, 1.0)

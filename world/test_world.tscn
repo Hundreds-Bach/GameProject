@@ -15,6 +15,7 @@ offset_left = -400.0
 offset_top = -300.0
 offset_right = 880.0
 offset_bottom = 570.0
+mouse_filter = 2
 color = Color(0.32, 0.39, 0.27, 1)
 
 [node name="YSortContainer" type="Node2D" parent="."]
