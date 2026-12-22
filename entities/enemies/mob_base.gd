@@ -20,9 +20,11 @@ var facing_direction: Vector2 = Vector2.DOWN
 var last_knockback_dir: Vector2 = Vector2.ZERO
 
 var _is_dead_handled: bool = false
+var _attack_cooldown_timer: float = 0.0
 var _flash_tween: Tween = null
 var _visuals: Node2D = null
 var _facing_indicator: Node2D = null
+var _aggro_eyes: CanvasItem = null
 var _health_component: HealthComponent = null
 var _state_machine: StateMachine = null
 var _health_bar: WorldDurabilityBar = null
@@ -36,6 +38,9 @@ func _ready() -> void:
 
 	_visuals = get_node_or_null("Visuals") as Node2D
 	_facing_indicator = get_node_or_null("Visuals/FacingIndicator") as Node2D
+	_aggro_eyes = get_node_or_null("Visuals/AggroEyes") as CanvasItem
+	if _aggro_eyes != null:
+		_aggro_eyes.visible = false
 	_health_component = get_node_or_null("HealthComponent") as HealthComponent
 	_state_machine = get_node_or_null("StateMachine") as StateMachine
 	_setup_health_bar()
@@ -53,8 +58,76 @@ func _ready() -> void:
 	_update_facing_indicator()
 
 
+func _physics_process(delta: float) -> void:
+	if _attack_cooldown_timer > 0.0:
+		_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - delta)
+
+
 func get_post_hurt_state_name() -> String:
+	if is_hostile():
+		return "chase"
 	return "flee"
+
+
+func is_hostile() -> bool:
+	return data != null and data.is_hostile
+
+
+func get_chase_speed() -> float:
+	return data.chase_speed if data != null else 65.0
+
+
+func get_aggro_radius() -> float:
+	return data.aggro_radius if data != null else 95.0
+
+
+func get_deaggro_radius() -> float:
+	return data.deaggro_radius if data != null else 150.0
+
+
+func get_attack_range() -> float:
+	return data.attack_range if data != null else 22.0
+
+
+func get_attack_damage() -> int:
+	return data.attack_damage if data != null else 12
+
+
+func get_attack_windup() -> float:
+	return data.attack_windup if data != null else 0.25
+
+
+func get_attack_cooldown() -> float:
+	return data.attack_cooldown if data != null else 1.0
+
+
+func can_attack() -> bool:
+	return _attack_cooldown_timer <= 0.0
+
+
+func start_attack_cooldown() -> void:
+	_attack_cooldown_timer = maxf(0.1, get_attack_cooldown())
+
+
+func get_target_player() -> Player:
+	var players: Array[Node] = get_tree().get_nodes_in_group("player")
+	for node: Node in players:
+		if node is Player and is_instance_valid(node):
+			return node as Player
+	return null
+
+
+func set_aggro_visual(aggroed: bool) -> void:
+	if _aggro_eyes != null:
+		_aggro_eyes.visible = aggroed
+
+
+func set_telegraph_tint(active: bool) -> void:
+	if _visuals == null:
+		return
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	_visuals.modulate = Color(1.5, 0.72, 0.45, 1.0) if active else Color.WHITE
 
 
 func get_move_speed() -> float:

@@ -188,6 +188,8 @@ func _get_placeholder_color(item: ItemData) -> Color:
 			return Color(0.92, 0.90, 0.84, 1.0)
 		"raw_leather":
 			return Color(0.68, 0.44, 0.24, 1.0)
+		"wolf_fang":
+			return Color(0.95, 0.93, 0.85, 1.0)
 
 	match item.item_type:
 		ItemData.ItemType.TOOL:

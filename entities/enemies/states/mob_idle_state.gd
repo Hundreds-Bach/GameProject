@@ -15,12 +15,21 @@ func _get_mob() -> MobBase:
 
 func enter(_msg: Dictionary = {}) -> void:
 	_remaining_time = randf_range(min_duration, maxf(min_duration, max_duration))
+	var mob: MobBase = _get_mob()
+	if mob != null:
+		mob.set_aggro_visual(false)
 
 
 func physics_update(delta: float) -> void:
 	var mob: MobBase = _get_mob()
 	if mob == null:
 		return
+
+	if mob.is_hostile():
+		var target: Player = mob.get_target_player()
+		if target != null and mob.global_position.distance_to(target.global_position) <= mob.get_aggro_radius():
+			transitioned.emit(self, "chase")
+			return
 
 	mob.velocity = mob.velocity.move_toward(Vector2.ZERO, MobBase.DEFAULT_FRICTION * delta)
 	mob.move_and_slide()

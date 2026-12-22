@@ -56,3 +56,9 @@ func is_dead() -> bool:
 
 func is_invulnerable() -> bool:
 	return _invulnerable_timer > 0.0
+
+
+func reset_health(respawn_invuln: float = 0.8) -> void:
+	current_health = max_health
+	_invulnerable_timer = maxf(0.0, respawn_invuln)
+	health_changed.emit(current_health, max_health)
