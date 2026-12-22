@@ -9,7 +9,7 @@ const FACING_INDICATOR_ORIGIN: Vector2 = Vector2(0.0, -10.0)
 
 @export var stats: EntityStats = null
 @export var pickup_radius: float = 42.0
-@export var chop_range: float = 36.0
+@export var chop_range: float = 48.0
 @export var chop_cone_half_angle_deg: float = 45.0
 
 var facing_direction: Vector2 = Vector2.DOWN
