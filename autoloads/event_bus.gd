@@ -1,0 +1,16 @@
+extends Node
+
+@warning_ignore("unused_signal")
+signal inventory_updated()
+
+@warning_ignore("unused_signal")
+signal item_collected(item_data: Resource, amount: int)
+
+@warning_ignore("unused_signal")
+signal crafting_requested(recipe_data: Resource)
+
+@warning_ignore("unused_signal")
+signal player_health_changed(current: int, max_health: int)
+
+@warning_ignore("unused_signal")
+signal entity_damaged(target: Node, amount: int, knockback_dir: Vector2)
