@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/item_data.gd" id="1_item_data"]
+
+[resource]
+script = ExtResource("1_item_data")
+id = "stone_pickaxe"
+display_name = "Stone Pickaxe"
+description = "A pointed stone head bound to a sturdy handle. Mines rocks efficiently."
+item_type = 1
+tool_category = 2
+tool_tier = 1
+max_stack = 1
+damage = 7
+tool_power = 40
+wrong_tool_power = 10
