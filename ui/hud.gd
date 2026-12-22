@@ -19,17 +19,27 @@ var _selection_fade_tween: Tween = null
 @onready var _inventory_grid: GridContainer = $Root/InventoryPanel/InventoryMargin/InventoryVBox/InventoryGrid
 @onready var _tooltip_panel: PanelContainer = $Root/TooltipPanel
 @onready var _tooltip_label: Label = $Root/TooltipPanel/TooltipMargin/TooltipLabel
+@onready var _held_item_cursor: InventorySlotUI = $Root/HeldItemCursor
 
 
 func _ready() -> void:
 	_build_slot_widgets()
+	_held_item_cursor.set_cursor_mode(true)
+	_held_item_cursor.visible = false
 	is_inventory_open = false
 	_inventory_panel.visible = false
 	_hide_tooltip()
 	_hide_selected_item_label()
 	EventBus.inventory_updated.connect(_refresh_ui)
+	EventBus.held_slot_changed.connect(_refresh_held_cursor)
 	EventBus.hotbar_selection_changed.connect(_on_hotbar_selection_changed)
 	_refresh_ui()
+	_refresh_held_cursor()
+
+
+func _process(_delta: float) -> void:
+	if _held_item_cursor.visible:
+		_update_held_cursor_position()
 
 
 func _input(event: InputEvent) -> void:
@@ -60,18 +70,22 @@ func _input(event: InputEvent) -> void:
 
 func _build_slot_widgets() -> void:
 	_hotbar_slot_uis.clear()
-	for _i: int in range(InventoryManager.HOTBAR_SIZE):
+	for i: int in range(InventoryManager.HOTBAR_SIZE):
 		var slot_ui: InventorySlotUI = SLOT_SCENE.instantiate() as InventorySlotUI
+		slot_ui.slot_index = i
 		slot_ui.slot_hovered.connect(_on_slot_hovered)
 		slot_ui.slot_unhovered.connect(_on_slot_unhovered)
+		slot_ui.slot_clicked.connect(_on_slot_clicked)
 		_hotbar_row.add_child(slot_ui)
 		_hotbar_slot_uis.append(slot_ui)
 
 	_main_slot_uis.clear()
-	for _i: int in range(InventoryManager.MAIN_INVENTORY_SIZE):
+	for i: int in range(InventoryManager.MAIN_INVENTORY_SIZE):
 		var slot_ui: InventorySlotUI = SLOT_SCENE.instantiate() as InventorySlotUI
+		slot_ui.slot_index = InventoryManager.HOTBAR_SIZE + i
 		slot_ui.slot_hovered.connect(_on_slot_hovered)
 		slot_ui.slot_unhovered.connect(_on_slot_unhovered)
+		slot_ui.slot_clicked.connect(_on_slot_clicked)
 		_inventory_grid.add_child(slot_ui)
 		_main_slot_uis.append(slot_ui)
 
@@ -80,8 +94,24 @@ func _toggle_inventory() -> void:
 	is_inventory_open = not is_inventory_open
 	_inventory_panel.visible = is_inventory_open
 	if not is_inventory_open:
+		InventoryManager.return_held_item()
 		_hide_tooltip()
 	EventBus.inventory_toggled.emit(is_inventory_open)
+
+
+func _on_slot_clicked(slot_index: int, button_index: int, shift_pressed: bool) -> void:
+	if is_inventory_open:
+		if button_index == MOUSE_BUTTON_LEFT:
+			if shift_pressed:
+				InventoryManager.quick_transfer_slot(slot_index)
+			else:
+				InventoryManager.left_click_slot(slot_index)
+		elif button_index == MOUSE_BUTTON_RIGHT:
+			InventoryManager.right_click_slot(slot_index)
+	else:
+		if button_index == MOUSE_BUTTON_LEFT and slot_index >= 0 and slot_index < InventoryManager.HOTBAR_SIZE:
+			InventoryManager.select_hotbar_slot(slot_index)
+			get_viewport().set_input_as_handled()
 
 
 func _refresh_ui() -> void:
@@ -96,7 +126,9 @@ func _refresh_ui() -> void:
 		_main_slot_uis[i].set_slot_data(main_slots[i])
 		_main_slot_uis[i].set_selected(false)
 
-	if _hovered_slot_ui != null:
+	if not InventoryManager.held_slot.is_empty():
+		_hide_tooltip()
+	elif _hovered_slot_ui != null:
 		var current_item: ItemData = _hovered_slot_ui.get_current_item()
 		if current_item == null:
 			_hide_tooltip()
@@ -104,16 +136,42 @@ func _refresh_ui() -> void:
 			_show_tooltip_for_slot(_hovered_slot_ui, current_item)
 
 
+func _refresh_held_cursor() -> void:
+	var held: InventorySlot = InventoryManager.held_slot
+	if held == null or held.is_empty():
+		_held_item_cursor.set_slot_data(null)
+		_held_item_cursor.visible = false
+		if _hovered_slot_ui != null:
+			var hovered_item: ItemData = _hovered_slot_ui.get_current_item()
+			if hovered_item != null:
+				_show_tooltip_for_slot(_hovered_slot_ui, hovered_item)
+	else:
+		_held_item_cursor.set_slot_data(held)
+		_held_item_cursor.visible = true
+		_update_held_cursor_position()
+		_hide_tooltip()
+
+
+func _update_held_cursor_position() -> void:
+	var mouse_pos: Vector2 = get_viewport().get_mouse_position()
+	var cursor_size: Vector2 = _held_item_cursor.size
+	_held_item_cursor.global_position = Vector2(
+		roundf(mouse_pos.x - cursor_size.x * 0.5),
+		roundf(mouse_pos.y - cursor_size.y * 0.5)
+	)
+
+
 func _on_slot_hovered(slot_ui: InventorySlotUI, item: ItemData) -> void:
-	if item == null:
+	_hovered_slot_ui = slot_ui
+	if not InventoryManager.held_slot.is_empty() or item == null:
 		_hide_tooltip()
 		return
-	_hovered_slot_ui = slot_ui
 	_show_tooltip_for_slot(slot_ui, item)
 
 
 func _on_slot_unhovered(slot_ui: InventorySlotUI) -> void:
 	if _hovered_slot_ui == slot_ui:
+		_hovered_slot_ui = null
 		_hide_tooltip()
 
 
@@ -137,7 +195,6 @@ func _show_tooltip_for_slot(slot_ui: InventorySlotUI, item: ItemData) -> void:
 
 
 func _hide_tooltip() -> void:
-	_hovered_slot_ui = null
 	if _tooltip_panel != null:
 		_tooltip_panel.visible = false
 

@@ -1,6 +1,7 @@
 class_name Player
 extends CharacterBody2D
 
+const ITEM_DROP_SCENE: PackedScene = preload("res://entities/world_objects/item_drop.tscn")
 const DEFAULT_MOVE_SPEED: float = 90.0
 const DEFAULT_ACCELERATION: float = 650.0
 const DEFAULT_FRICTION: float = 750.0
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_update_facing_indicator()
 	_chop_arc.visible = false
 	EventBus.inventory_toggled.connect(_on_inventory_toggled)
+	EventBus.item_drop_requested.connect(_on_item_drop_requested)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -92,3 +94,18 @@ func _update_facing_indicator() -> void:
 
 func _on_inventory_toggled(is_open: bool) -> void:
 	is_inventory_open = is_open
+
+
+func _on_item_drop_requested(item_data: Resource, amount: int) -> void:
+	if not (item_data is ItemData) or amount <= 0:
+		return
+
+	var parent_node: Node = get_parent()
+	if parent_node == null:
+		return
+
+	var drop: ItemDrop = ITEM_DROP_SCENE.instantiate() as ItemDrop
+	drop.item_data = item_data as ItemData
+	drop.quantity = amount
+	drop.position = position + facing_direction * 14.0
+	parent_node.call_deferred("add_child", drop)

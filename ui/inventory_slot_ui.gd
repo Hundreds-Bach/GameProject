@@ -3,12 +3,16 @@ extends PanelContainer
 
 signal slot_hovered(slot_ui: InventorySlotUI, item: ItemData)
 signal slot_unhovered(slot_ui: InventorySlotUI)
+signal slot_clicked(slot_index: int, button_index: int, shift_pressed: bool)
 
+var slot_index: int = -1
 var is_selected: bool = false
 
+var _is_cursor_mode: bool = false
 var _current_item: ItemData = null
 var _normal_style: StyleBoxFlat = null
 var _selected_style: StyleBoxFlat = null
+var _cursor_style: StyleBoxEmpty = null
 
 @onready var _icon_rect: TextureRect = $Content/IconRect
 @onready var _placeholder_rect: ColorRect = $Content/PlaceholderRect
@@ -19,12 +23,33 @@ var _selected_style: StyleBoxFlat = null
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if _is_cursor_mode else Control.MOUSE_FILTER_STOP
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
 	_build_styles()
 	_apply_selection_style()
 	set_slot_data(null)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if _is_cursor_mode or slot_index < 0:
+		return
+
+	if event is InputEventMouseButton:
+		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+		if mouse_event.pressed and (
+			mouse_event.button_index == MOUSE_BUTTON_LEFT
+			or mouse_event.button_index == MOUSE_BUTTON_RIGHT
+		):
+			slot_clicked.emit(slot_index, mouse_event.button_index, mouse_event.shift_pressed)
+			accept_event()
+
+
+func set_cursor_mode(enabled: bool) -> void:
+	_is_cursor_mode = enabled
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if enabled else Control.MOUSE_FILTER_STOP
+	if is_node_ready():
+		_apply_selection_style()
 
 
 func get_current_item() -> ItemData:
@@ -44,7 +69,7 @@ func set_slot_data(slot: InventorySlot) -> void:
 		_axe_placeholder.visible = false
 		_quantity_label.text = ""
 		_quantity_label.visible = false
-		if had_item:
+		if had_item and not _is_cursor_mode:
 			slot_unhovered.emit(self)
 		return
 
@@ -84,12 +109,13 @@ func set_selected(selected: bool) -> void:
 
 
 func _on_mouse_entered() -> void:
-	if _current_item != null:
+	if not _is_cursor_mode and _current_item != null:
 		slot_hovered.emit(self, _current_item)
 
 
 func _on_mouse_exited() -> void:
-	slot_unhovered.emit(self)
+	if not _is_cursor_mode:
+		slot_unhovered.emit(self)
 
 
 func _build_styles() -> void:
@@ -103,11 +129,16 @@ func _build_styles() -> void:
 	_selected_style.border_color = Color(0.95, 0.78, 0.28, 1.0)
 	_selected_style.set_border_width_all(1)
 
+	_cursor_style = StyleBoxEmpty.new()
+
 
 func _apply_selection_style() -> void:
-	if _normal_style == null or _selected_style == null:
+	if _normal_style == null or _selected_style == null or _cursor_style == null:
 		_build_styles()
-	add_theme_stylebox_override("panel", _selected_style if is_selected else _normal_style)
+	if _is_cursor_mode:
+		add_theme_stylebox_override("panel", _cursor_style)
+	else:
+		add_theme_stylebox_override("panel", _selected_style if is_selected else _normal_style)
 
 
 func _get_placeholder_color(item: ItemData) -> Color:
