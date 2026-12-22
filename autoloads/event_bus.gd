@@ -4,6 +4,9 @@ extends Node
 signal inventory_updated()
 
 @warning_ignore("unused_signal")
+signal inventory_toggled(is_open: bool)
+
+@warning_ignore("unused_signal")
 signal item_collected(item_data: Resource, amount: int)
 
 @warning_ignore("unused_signal")

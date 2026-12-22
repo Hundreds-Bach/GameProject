@@ -1,0 +1,103 @@
+class_name InventorySlotUI
+extends PanelContainer
+
+var is_selected: bool = false
+
+var _normal_style: StyleBoxFlat = null
+var _selected_style: StyleBoxFlat = null
+
+@onready var _icon_rect: TextureRect = $Content/IconRect
+@onready var _placeholder_rect: ColorRect = $Content/PlaceholderRect
+@onready var _name_label: Label = $Content/NameLabel
+@onready var _quantity_label: Label = $Content/QuantityLabel
+
+
+func _ready() -> void:
+	focus_mode = Control.FOCUS_NONE
+	_build_styles()
+	_apply_selection_style()
+	set_slot_data(null)
+
+
+func set_slot_data(slot: InventorySlot) -> void:
+	if not is_node_ready():
+		return
+
+	if slot == null or slot.is_empty():
+		_icon_rect.texture = null
+		_icon_rect.visible = false
+		_placeholder_rect.visible = false
+		_name_label.text = ""
+		_name_label.visible = false
+		_quantity_label.text = ""
+		_quantity_label.visible = false
+		return
+
+	var item: ItemData = slot.item
+	if item.icon != null:
+		_icon_rect.texture = item.icon
+		_icon_rect.visible = true
+		_placeholder_rect.visible = false
+		_name_label.visible = false
+	else:
+		_icon_rect.texture = null
+		_icon_rect.visible = false
+		_placeholder_rect.color = _get_placeholder_color(item)
+		_placeholder_rect.visible = true
+		_name_label.text = _get_short_name(item)
+		_name_label.visible = true
+
+	if slot.quantity > 1:
+		_quantity_label.text = str(slot.quantity)
+		_quantity_label.visible = true
+	else:
+		_quantity_label.text = ""
+		_quantity_label.visible = false
+
+
+func set_selected(selected: bool) -> void:
+	is_selected = selected
+	if is_node_ready():
+		_apply_selection_style()
+
+
+func _build_styles() -> void:
+	_normal_style = StyleBoxFlat.new()
+	_normal_style.bg_color = Color(0.14, 0.13, 0.12, 0.92)
+	_normal_style.border_color = Color(0.38, 0.35, 0.31, 1.0)
+	_normal_style.set_border_width_all(1)
+
+	_selected_style = StyleBoxFlat.new()
+	_selected_style.bg_color = Color(0.22, 0.20, 0.16, 0.96)
+	_selected_style.border_color = Color(0.95, 0.78, 0.28, 1.0)
+	_selected_style.set_border_width_all(2)
+
+
+func _apply_selection_style() -> void:
+	if _normal_style == null or _selected_style == null:
+		_build_styles()
+	add_theme_stylebox_override("panel", _selected_style if is_selected else _normal_style)
+
+
+func _get_short_name(item: ItemData) -> String:
+	var source: String = item.display_name if not item.display_name.is_empty() else item.id
+	var trimmed: String = source.strip_edges()
+	if trimmed.length() <= 5:
+		return trimmed
+	return trimmed.substr(0, 4)
+
+
+func _get_placeholder_color(item: ItemData) -> Color:
+	match item.item_type:
+		ItemData.ItemType.TOOL:
+			return Color(0.38, 0.50, 0.62, 1.0)
+		ItemData.ItemType.WEAPON:
+			return Color(0.68, 0.30, 0.26, 1.0)
+		ItemData.ItemType.CONSUMABLE:
+			return Color(0.30, 0.60, 0.36, 1.0)
+		ItemData.ItemType.PLACEABLE:
+			return Color(0.66, 0.52, 0.26, 1.0)
+		_:
+			var hash_val: int = absi(item.id.hash())
+			var hue: float = float(hash_val % 100) / 100.0
+			return Color.from_hsv(hue, 0.35, 0.52, 1.0)
