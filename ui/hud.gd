@@ -18,6 +18,8 @@ var _hovered_slot_ui: InventorySlotUI = null
 var _selection_fade_tween: Tween = null
 
 @onready var _hotbar_row: HBoxContainer = $Root/HotbarPanel/HotbarMargin/HotbarRow
+@onready var _health_fill: ColorRect = $Root/PlayerHealthPanel/HealthMargin/BarTrack/Fill
+@onready var _health_label: Label = $Root/PlayerHealthPanel/HealthMargin/BarTrack/HealthLabel
 @onready var _selected_item_label: Label = $Root/SelectedItemLabel
 @onready var _inventory_panel: PanelContainer = $Root/InventoryPanel
 @onready var _crafting_grid_2x2: GridContainer = $Root/InventoryPanel/InventoryMargin/InventoryVBox/CraftingSection/CraftingRow/CraftingGrid2x2
@@ -45,6 +47,7 @@ func _ready() -> void:
 	EventBus.inventory_updated.connect(_refresh_ui)
 	EventBus.held_slot_changed.connect(_refresh_held_cursor)
 	EventBus.hotbar_selection_changed.connect(_on_hotbar_selection_changed)
+	EventBus.player_health_changed.connect(_on_player_health_changed)
 	EventBus.crafting_table_opened.connect(_on_crafting_table_opened)
 	EventBus.crafting_table_closed.connect(_on_crafting_table_closed)
 	_refresh_ui()
@@ -364,3 +367,13 @@ func _hide_selected_item_label() -> void:
 		_selected_item_label.visible = false
 		_selected_item_label.text = ""
 		_selected_item_label.modulate.a = 0.0
+
+
+func _on_player_health_changed(current: int, max_health: int) -> void:
+	if _health_fill == null or _health_label == null:
+		return
+	var safe_max: int = maxi(1, max_health)
+	var clamped_current: int = clampi(current, 0, safe_max)
+	var ratio: float = clampf(float(clamped_current) / float(safe_max), 0.0, 1.0)
+	_health_fill.anchor_right = ratio
+	_health_label.text = "%d/%d" % [clamped_current, safe_max]

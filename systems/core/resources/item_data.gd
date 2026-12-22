@@ -13,6 +13,7 @@ enum ToolCategory {
 	NONE,
 	AXE,
 	PICKAXE,
+	SWORD,
 }
 
 @export var id: String = ""
@@ -24,6 +25,9 @@ enum ToolCategory {
 @export var tool_tier: int = 0
 @export var max_stack: int = 64
 @export var damage: int = 0
+@export var attack_cooldown: float = 0.35
+@export var combat_damage_flesh: int = 5
+@export var combat_damage_stone: int = 1
 @export var tool_power: int = 0
 @export var wrong_tool_power: int = 0
 @export var is_placeable: bool = false
