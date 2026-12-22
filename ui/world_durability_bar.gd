@@ -7,6 +7,8 @@ const COLOR_MUTED: Color = Color(0.690196, 0.745098, 0.772549, 1.0) # #B0BEC5
 const LOW_RATIO_THRESHOLD: float = 0.25
 const MUTED_FLASH_DURATION: float = 0.2
 
+@export var normal_color: Color = COLOR_NORMAL
+@export var low_color: Color = COLOR_LOW
 @export var hide_delay: float = 2.0
 @export var fade_out_duration: float = 0.25
 
@@ -24,7 +26,7 @@ func _ready() -> void:
 	modulate.a = 1.0
 	z_index = 10
 	_fill_pivot.scale = Vector2(1.0, 1.0)
-	_fill.color = COLOR_NORMAL
+	_fill.color = normal_color
 
 
 func set_durability(current: int, max_value: int, flash_muted: bool = false) -> void:
@@ -108,8 +110,8 @@ func _restart_hide_timer() -> void:
 
 func _get_ratio_color(ratio: float) -> Color:
 	if ratio < LOW_RATIO_THRESHOLD:
-		return COLOR_LOW
-	return COLOR_NORMAL
+		return low_color
+	return normal_color
 
 
 func _play_muted_flash(revert_color: Color) -> void:

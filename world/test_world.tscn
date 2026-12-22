@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://data/items/stone_pickaxe.tres" id="9_stone_pickaxe_tres"]
 [ext_resource type="PackedScene" path="res://systems/world/placement_system.tscn" id="10_placement_tscn"]
 [ext_resource type="Resource" path="res://data/items/stone_sword.tres" id="11_stone_sword_tres"]
+[ext_resource type="PackedScene" path="res://entities/enemies/sheep.tscn" id="12_sheep_tscn"]
+[ext_resource type="PackedScene" path="res://entities/enemies/cow.tscn" id="13_cow_tscn"]
 
 [node name="TestWorld" type="Node2D" unique_id=138794953]
 
@@ -78,6 +80,18 @@ item_data = ExtResource("9_stone_pickaxe_tres")
 position = Vector2(215, 122)
 item_data = ExtResource("11_stone_sword_tres")
 quantity = 1
+
+[node name="Sheep1" parent="YSortContainer" instance=ExtResource("12_sheep_tscn")]
+position = Vector2(145, 75)
+
+[node name="Sheep2" parent="YSortContainer" instance=ExtResource("12_sheep_tscn")]
+position = Vector2(360, 145)
+
+[node name="Cow1" parent="YSortContainer" instance=ExtResource("13_cow_tscn")]
+position = Vector2(150, 235)
+
+[node name="Cow2" parent="YSortContainer" instance=ExtResource("13_cow_tscn")]
+position = Vector2(345, 70)
 
 [node name="HUD" parent="." unique_id=1567317273 instance=ExtResource("3_hud_tscn")]
 

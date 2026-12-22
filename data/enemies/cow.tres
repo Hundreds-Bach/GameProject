@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MobData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://systems/core/resources/mob_data.gd" id="1_mob_data"]
+[ext_resource type="Resource" path="res://data/items/raw_leather.tres" id="2_drop_item"]
+
+[resource]
+script = ExtResource("1_mob_data")
+id = "cow"
+display_name = "Cow"
+body_material = 0
+max_health = 60
+move_speed = 26.0
+flee_speed = 58.0
+knockback_resistance = 0.25
+drop_item = ExtResource("2_drop_item")
+drop_min = 1
+drop_max = 2
