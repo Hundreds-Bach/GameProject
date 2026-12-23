@@ -15,17 +15,21 @@
 [ext_resource type="PackedScene" path="res://entities/enemies/cow.tscn" id="13_cow_tscn"]
 [ext_resource type="PackedScene" path="res://entities/enemies/wolf.tscn" id="14_wolf_tscn"]
 [ext_resource type="PackedScene" path="res://entities/enemies/ancient_golem.tscn" id="15_golem_tscn"]
+[ext_resource type="Script" path="res://world/ancient_forest_map.gd" id="16_forest_map_gd"]
+[ext_resource type="TileSet" path="res://world/ancient_forest_tileset.tres" id="17_forest_tileset"]
 
 [node name="TestWorld" type="Node2D" unique_id=138794953]
+script = ExtResource("16_forest_map_gd")
 
-[node name="Ground" type="ColorRect" parent="." unique_id=1335679192]
+[node name="GroundLayer" type="TileMapLayer" parent="."]
 z_index = -10
-offset_left = -359.0
-offset_top = -272.0
-offset_right = 921.0
-offset_bottom = 598.0
-mouse_filter = 2
-color = Color(0.32, 0.39, 0.27, 1)
+texture_filter = 1
+tile_set = ExtResource("17_forest_tileset")
+
+[node name="DecorLayer" type="TileMapLayer" parent="."]
+z_index = -9
+texture_filter = 1
+tile_set = ExtResource("17_forest_tileset")
 
 [node name="YSortContainer" type="Node2D" parent="." unique_id=995378378]
 y_sort_enabled = true
