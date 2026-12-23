@@ -8,6 +8,12 @@ func _get_player() -> Player:
 	return null
 
 
+func enter(_msg: Dictionary = {}) -> void:
+	var player: Player = _get_player()
+	if player != null:
+		player.play_directional_anim("walk")
+
+
 func handle_input(event: InputEvent) -> void:
 	var player: Player = _get_player()
 	if player == null:
@@ -29,6 +35,7 @@ func physics_update(delta: float) -> void:
 		return
 
 	player.set_facing_direction(input_dir)
+	player.play_directional_anim("walk")
 	var target_velocity: Vector2 = input_dir * player.get_move_speed()
 	player.velocity = player.velocity.move_toward(target_velocity, player.get_acceleration() * delta)
 	player.move_and_slide()

@@ -27,6 +27,15 @@ func enter(_msg: Dictionary = {}) -> void:
 	player.start_swing_cooldown(cooldown)
 	_remaining_time = clampf(cooldown * 0.55, MIN_ARC_DURATION, MAX_ARC_DURATION)
 
+	var anim_prefix: String = "swing"
+	if selected_item != null:
+		if selected_item.tool_category == ItemData.ToolCategory.AXE:
+			anim_prefix = "axe"
+		elif selected_item.tool_category == ItemData.ToolCategory.PICKAXE:
+			anim_prefix = "pickaxe"
+
+	var speed_scale: float = clampf(DEFAULT_SWING_COOLDOWN / maxf(0.1, cooldown), 0.5, 1.5)
+	player.play_directional_anim(anim_prefix, speed_scale)
 	player.show_chop_arc()
 	_apply_unified_swing(player, selected_item)
 

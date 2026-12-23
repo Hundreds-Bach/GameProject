@@ -23,7 +23,7 @@ var _shake_tween: Tween = null
 var _hurt_flash_tween: Tween = null
 
 @onready var _visuals: Node2D = $Visuals
-@onready var _facing_indicator: Node2D = $Visuals/FacingIndicator
+@onready var _animated_sprite: AnimatedSprite2D = $Visuals/AnimatedSprite2D
 @onready var _chop_arc: Polygon2D = $Visuals/ChopArc
 @onready var _pickup_area: Area2D = $PickupArea
 @onready var _pickup_shape: CollisionShape2D = $PickupArea/CollisionShape2D
@@ -37,8 +37,8 @@ func _ready() -> void:
 	_spawn_position = position
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_apply_pickup_radius()
-	_update_facing_indicator()
 	_chop_arc.visible = false
+	play_directional_anim("idle")
 	if _health_component != null:
 		if stats != null and stats.max_health > 0:
 			_health_component.max_health = stats.max_health
@@ -70,7 +70,31 @@ func set_facing_direction(dir: Vector2) -> void:
 	if dir.length_squared() < 0.0001:
 		return
 	facing_direction = dir.normalized()
-	_update_facing_indicator()
+
+
+func play_directional_anim(prefix: String, speed_scale: float = 1.0) -> void:
+	if _animated_sprite == null or _animated_sprite.sprite_frames == null:
+		return
+
+	var suffix: String = "down"
+	if absf(facing_direction.x) >= absf(facing_direction.y):
+		suffix = "side"
+		_animated_sprite.flip_h = facing_direction.x < 0.0
+	else:
+		_animated_sprite.flip_h = false
+		suffix = "up" if facing_direction.y < 0.0 else "down"
+
+	var anim_name: StringName = StringName("%s_%s" % [prefix, suffix])
+	if not _animated_sprite.sprite_frames.has_animation(anim_name):
+		var fallback_name: StringName = StringName("swing_%s" % suffix)
+		if prefix != "swing" and _animated_sprite.sprite_frames.has_animation(fallback_name):
+			anim_name = fallback_name
+		else:
+			return
+
+	_animated_sprite.speed_scale = maxf(0.1, speed_scale)
+	if _animated_sprite.animation != anim_name or not _animated_sprite.is_playing():
+		_animated_sprite.play(anim_name)
 
 
 func collect_nearby_items() -> void:
@@ -104,13 +128,14 @@ func take_damage(amount: int, knockback_dir: Vector2 = Vector2.ZERO) -> bool:
 
 
 func play_hurt_flash() -> void:
-	if _visuals == null:
+	var flash_target: CanvasItem = _animated_sprite if _animated_sprite != null else _visuals
+	if flash_target == null:
 		return
 	if _hurt_flash_tween != null and _hurt_flash_tween.is_valid():
 		_hurt_flash_tween.kill()
-	_visuals.modulate = Color(1.6, 0.45, 0.45, 1.0)
+	flash_target.modulate = Color(1.6, 0.45, 0.45, 1.0)
 	_hurt_flash_tween = create_tween()
-	_hurt_flash_tween.tween_property(_visuals, "modulate", Color.WHITE, 0.18)
+	_hurt_flash_tween.tween_property(flash_target, "modulate", Color.WHITE, 0.18)
 
 
 func apply_recoil(away_dir: Vector2, strength: float = 95.0) -> void:
@@ -165,10 +190,6 @@ func _apply_pickup_radius() -> void:
 	if _pickup_shape.shape is CircleShape2D:
 		var circle: CircleShape2D = _pickup_shape.shape as CircleShape2D
 		circle.radius = maxf(1.0, pickup_radius)
-
-
-func _update_facing_indicator() -> void:
-	_facing_indicator.position = FACING_INDICATOR_ORIGIN + facing_direction * FACING_INDICATOR_OFFSET
 
 
 func _on_inventory_toggled(is_open: bool) -> void:

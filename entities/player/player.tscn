@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://entities/player/player.gd" id="1_player_gd"]
 [ext_resource type="Script" path="res://systems/core/state_machine/state_machine.gd" id="2_sm_gd"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://entities/player/states/player_chop_state.gd" id="5_chop_gd"]
 [ext_resource type="Script" path="res://systems/combat/health_component.gd" id="6_health_gd"]
 [ext_resource type="Script" path="res://entities/player/states/player_hurt_state.gd" id="7_hurt_gd"]
+[ext_resource type="SpriteFrames" path="res://entities/player/player_sprite_frames.tres" id="8_sprite_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 4)
@@ -22,39 +23,16 @@ script = ExtResource("1_player_gd")
 
 [node name="Visuals" type="Node2D" parent="."]
 
-[node name="Shadow" type="ColorRect" parent="Visuals"]
-offset_left = -6.0
-offset_top = -3.0
-offset_right = 6.0
-offset_bottom = 1.0
-mouse_filter = 2
-color = Color(0, 0, 0, 0.3)
+[node name="Shadow" type="Polygon2D" parent="Visuals"]
+z_index = -1
+color = Color(0, 0, 0, 0.28)
+polygon = PackedVector2Array(-6, -1, -4, -3, 0, -4, 4, -3, 6, -1, 4, 1, 0, 2, -4, 1)
 
-[node name="Body" type="ColorRect" parent="Visuals"]
-offset_left = -6.0
-offset_top = -24.0
-offset_right = 6.0
-mouse_filter = 2
-color = Color(0.24, 0.56, 0.78, 1)
-
-[node name="Head" type="ColorRect" parent="Visuals"]
-offset_left = -5.0
-offset_top = -24.0
-offset_right = 5.0
-offset_bottom = -16.0
-mouse_filter = 2
-color = Color(0.92, 0.78, 0.62, 1)
-
-[node name="FacingIndicator" type="Node2D" parent="Visuals"]
-position = Vector2(0, 1)
-
-[node name="Dot" type="ColorRect" parent="Visuals/FacingIndicator"]
-offset_left = -2.0
-offset_top = -2.0
-offset_right = 2.0
-offset_bottom = 2.0
-mouse_filter = 2
-color = Color(1, 0.9, 0.3, 1)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visuals"]
+texture_filter = 1
+sprite_frames = ExtResource("8_sprite_frames")
+animation = &"idle_down"
+offset = Vector2(0, -8)
 
 [node name="ChopArc" type="Polygon2D" parent="Visuals"]
 visible = false
