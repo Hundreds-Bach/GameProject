@@ -19,6 +19,8 @@ func enter(_msg: Dictionary = {}) -> void:
 	if mob == null:
 		return
 
+	mob.play_mob_anim("walk")
+
 	_flee_dir = mob.last_knockback_dir
 	if _flee_dir.length_squared() < 0.0001:
 		var angle: float = randf() * TAU

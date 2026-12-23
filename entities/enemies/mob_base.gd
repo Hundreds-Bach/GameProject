@@ -16,6 +16,7 @@ const DEFAULT_KNOCKBACK_IMPULSE: float = 135.0
 @export var data: MobData = null
 @export var health_bar_offset: Vector2 = Vector2(13.0, -14.0)
 @export var drop_scatter_radius: float = 14.0
+@export var sprite_faces_left_by_default: bool = false
 
 var facing_direction: Vector2 = Vector2.DOWN
 var last_knockback_dir: Vector2 = Vector2.ZERO
@@ -24,6 +25,8 @@ var _is_dead_handled: bool = false
 var _attack_cooldown_timer: float = 0.0
 var _flash_tween: Tween = null
 var _visuals: Node2D = null
+var _animated_sprite: AnimatedSprite2D = null
+var _visual_target: CanvasItem = null
 var _facing_indicator: Node2D = null
 var _aggro_eyes: CanvasItem = null
 var _health_component: HealthComponent = null
@@ -38,6 +41,8 @@ func _ready() -> void:
 	add_to_group("mob")
 
 	_visuals = get_node_or_null("Visuals") as Node2D
+	_animated_sprite = get_node_or_null("Visuals/AnimatedSprite2D") as AnimatedSprite2D
+	_visual_target = _animated_sprite if _animated_sprite != null else _visuals
 	_facing_indicator = get_node_or_null("Visuals/FacingIndicator") as Node2D
 	_aggro_eyes = get_node_or_null("Visuals/AggroEyes") as CanvasItem
 	if _aggro_eyes != null:
@@ -57,11 +62,13 @@ func _ready() -> void:
 		_health_component.died.connect(_on_died)
 
 	_update_facing_indicator()
+	play_mob_anim("idle")
 
 
 func _physics_process(delta: float) -> void:
 	if _attack_cooldown_timer > 0.0:
 		_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - delta)
+	_update_sprite_horizontal_flip()
 
 
 func get_post_hurt_state_name() -> String:
@@ -124,11 +131,31 @@ func set_aggro_visual(aggroed: bool) -> void:
 
 
 func set_telegraph_tint(active: bool) -> void:
-	if _visuals == null:
+	if _visual_target == null:
 		return
 	if _flash_tween != null and _flash_tween.is_valid():
 		_flash_tween.kill()
-	_visuals.modulate = Color(1.5, 0.72, 0.45, 1.0) if active else Color.WHITE
+	_visual_target.modulate = Color(1.5, 0.72, 0.45, 1.0) if active else Color.WHITE
+
+
+func play_mob_anim(anim_name: String) -> void:
+	if _animated_sprite == null or _animated_sprite.sprite_frames == null:
+		return
+	var target_anim: StringName = StringName(anim_name)
+	if not _animated_sprite.sprite_frames.has_animation(target_anim):
+		return
+	if _animated_sprite.animation != target_anim or not _animated_sprite.is_playing():
+		_animated_sprite.play(target_anim)
+
+
+func _update_sprite_horizontal_flip() -> void:
+	if _animated_sprite == null:
+		return
+	if absf(velocity.x) > 1.0:
+		if sprite_faces_left_by_default:
+			_animated_sprite.flip_h = velocity.x > 0.0
+		else:
+			_animated_sprite.flip_h = velocity.x < 0.0
 
 
 func get_move_speed() -> float:
@@ -214,13 +241,13 @@ func apply_combat_hit(weapon: ItemData, knockback_dir: Vector2) -> Dictionary:
 
 
 func play_hit_flash() -> void:
-	if _visuals == null:
+	if _visual_target == null:
 		return
 	if _flash_tween != null and _flash_tween.is_valid():
 		_flash_tween.kill()
-	_visuals.modulate = Color(1.7, 1.7, 1.7, 1.0)
+	_visual_target.modulate = Color(1.7, 1.7, 1.7, 1.0)
 	_flash_tween = create_tween()
-	_flash_tween.tween_property(_visuals, "modulate", Color.WHITE, 0.14)
+	_flash_tween.tween_property(_visual_target, "modulate", Color.WHITE, 0.14)
 
 
 func _setup_health_bar() -> void:

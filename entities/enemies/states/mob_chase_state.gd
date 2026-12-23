@@ -12,6 +12,7 @@ func enter(_msg: Dictionary = {}) -> void:
 	var mob: MobBase = _get_mob()
 	if mob != null:
 		mob.set_aggro_visual(true)
+		mob.play_mob_anim("walk")
 
 
 func physics_update(delta: float) -> void:

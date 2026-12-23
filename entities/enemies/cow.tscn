@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://entities/enemies/mob_base.gd" id="1_mob_base_gd"]
 [ext_resource type="Resource" path="res://data/enemies/cow.tres" id="2_cow_data"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://entities/enemies/states/mob_hurt_state.gd" id="7_hurt_gd"]
 [ext_resource type="Script" path="res://entities/enemies/states/mob_flee_state.gd" id="8_flee_gd"]
 [ext_resource type="PackedScene" path="res://ui/world_durability_bar.tscn" id="9_bar_tscn"]
+[ext_resource type="SpriteFrames" path="res://entities/enemies/cow_sprite_frames.tres" id="10_sprite_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(16, 7)
@@ -19,82 +20,21 @@ collision_mask = 7
 motion_mode = 1
 script = ExtResource("1_mob_base_gd")
 data = ExtResource("2_cow_data")
-health_bar_offset = Vector2(15, -14)
+health_bar_offset = Vector2(16, -14)
+sprite_faces_left_by_default = true
 
 [node name="Visuals" type="Node2D" parent="."]
 
-[node name="Shadow" type="ColorRect" parent="Visuals"]
-offset_left = -9.0
-offset_top = -3.0
-offset_right = 9.0
-offset_bottom = 1.0
-mouse_filter = 2
-color = Color(0, 0, 0, 0.3)
+[node name="Shadow" type="Polygon2D" parent="Visuals"]
+z_index = -1
+color = Color(0, 0, 0, 0.24)
+polygon = PackedVector2Array(-9, -1, -6, -3, 0, -4, 6, -3, 9, -1, 6, 1, 0, 2, -6, 1)
 
-[node name="LegLeft" type="ColorRect" parent="Visuals"]
-offset_left = -7.0
-offset_top = -5.0
-offset_right = -4.0
-mouse_filter = 2
-color = Color(0.28, 0.18, 0.12, 1)
-
-[node name="LegRight" type="ColorRect" parent="Visuals"]
-offset_left = 4.0
-offset_top = -5.0
-offset_right = 7.0
-mouse_filter = 2
-color = Color(0.28, 0.18, 0.12, 1)
-
-[node name="Body" type="ColorRect" parent="Visuals"]
-offset_left = -9.0
-offset_top = -17.0
-offset_right = 9.0
-offset_bottom = -4.0
-mouse_filter = 2
-color = Color(0.46, 0.3, 0.18, 1)
-
-[node name="SpotWhite" type="ColorRect" parent="Visuals"]
-offset_left = -5.0
-offset_top = -15.0
-offset_right = 2.0
-offset_bottom = -9.0
-mouse_filter = 2
-color = Color(0.94, 0.92, 0.88, 1)
-
-[node name="Head" type="ColorRect" parent="Visuals"]
-offset_left = -4.0
-offset_top = -15.0
-offset_right = 4.0
-offset_bottom = -8.0
-mouse_filter = 2
-color = Color(0.36, 0.22, 0.14, 1)
-
-[node name="HornLeft" type="ColorRect" parent="Visuals"]
-offset_left = -6.0
-offset_top = -18.0
-offset_right = -4.0
-offset_bottom = -14.0
-mouse_filter = 2
-color = Color(0.86, 0.82, 0.72, 1)
-
-[node name="HornRight" type="ColorRect" parent="Visuals"]
-offset_left = 4.0
-offset_top = -18.0
-offset_right = 6.0
-offset_bottom = -14.0
-mouse_filter = 2
-color = Color(0.86, 0.82, 0.72, 1)
-
-[node name="FacingIndicator" type="Node2D" parent="Visuals"]
-position = Vector2(0, 1)
-
-[node name="Dot" type="ColorRect" parent="Visuals/FacingIndicator"]
-offset_left = -1.0
-offset_top = -1.0
-offset_right = 1.0
-offset_bottom = 1.0
-mouse_filter = 2
-color = Color(0.96, 0.88, 0.52, 1)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visuals"]
+texture_filter = 1
+sprite_frames = ExtResource("10_sprite_frames")
+animation = &"idle"
+offset = Vector2(0, -7)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -3.5)
@@ -104,7 +44,7 @@ shape = SubResource("RectangleShape2D_feet")
 script = ExtResource("3_health_gd")
 
 [node name="WorldHealthBar" parent="." instance=ExtResource("9_bar_tscn")]
-position = Vector2(15, -14)
+position = Vector2(16, -14)
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("4_sm_gd")

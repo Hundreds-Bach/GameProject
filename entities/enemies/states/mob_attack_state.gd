@@ -31,6 +31,7 @@ func enter(_msg: Dictionary = {}) -> void:
 	_timer = mob.get_attack_windup()
 	mob.set_aggro_visual(true)
 	mob.set_telegraph_tint(true)
+	mob.play_mob_anim("attack")
 
 	var target: Player = mob.get_target_player()
 	if target != null and is_instance_valid(target):
