@@ -8,6 +8,12 @@ func _get_player() -> Player:
 	return null
 
 
+func enter(_msg: Dictionary = {}) -> void:
+	var player: Player = _get_player()
+	if player != null:
+		player.play_directional_anim("idle")
+
+
 func handle_input(event: InputEvent) -> void:
 	var player: Player = _get_player()
 	if player == null:
