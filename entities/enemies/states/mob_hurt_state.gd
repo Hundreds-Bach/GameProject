@@ -23,6 +23,7 @@ func enter(msg: Dictionary = {}) -> void:
 		knockback_dir = -mob.facing_direction
 	var impulse: float = MobBase.DEFAULT_KNOCKBACK_IMPULSE * mob.get_knockback_scale()
 	mob.velocity = knockback_dir.normalized() * impulse
+	mob.play_mob_anim("hurt")
 
 
 func physics_update(delta: float) -> void:

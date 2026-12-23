@@ -22,6 +22,7 @@ var facing_direction: Vector2 = Vector2.DOWN
 var last_knockback_dir: Vector2 = Vector2.ZERO
 
 var _is_dead_handled: bool = false
+var _death_finalized: bool = false
 var _attack_cooldown_timer: float = 0.0
 var _flash_tween: Tween = null
 var _visuals: Node2D = null
@@ -29,6 +30,7 @@ var _animated_sprite: AnimatedSprite2D = null
 var _visual_target: CanvasItem = null
 var _facing_indicator: Node2D = null
 var _aggro_eyes: CanvasItem = null
+var _collision_shape: CollisionShape2D = null
 var _health_component: HealthComponent = null
 var _state_machine: StateMachine = null
 var _health_bar: WorldDurabilityBar = null
@@ -47,6 +49,7 @@ func _ready() -> void:
 	_aggro_eyes = get_node_or_null("Visuals/AggroEyes") as CanvasItem
 	if _aggro_eyes != null:
 		_aggro_eyes.visible = false
+	_collision_shape = get_node_or_null("CollisionShape2D") as CollisionShape2D
 	_health_component = get_node_or_null("HealthComponent") as HealthComponent
 	_state_machine = get_node_or_null("StateMachine") as StateMachine
 	_setup_health_bar()
@@ -138,24 +141,53 @@ func set_telegraph_tint(active: bool) -> void:
 	_visual_target.modulate = Color(1.5, 0.72, 0.45, 1.0) if active else Color.WHITE
 
 
+func is_dying_or_dead() -> bool:
+	return _is_dead_handled or (_health_component != null and _health_component.is_dead())
+
+
 func play_mob_anim(anim_name: String) -> void:
 	if _animated_sprite == null or _animated_sprite.sprite_frames == null:
 		return
 	var target_anim: StringName = StringName(anim_name)
 	if not _animated_sprite.sprite_frames.has_animation(target_anim):
 		return
-	if _animated_sprite.animation != target_anim or not _animated_sprite.is_playing():
+	var is_looping: bool = _animated_sprite.sprite_frames.get_animation_loop(target_anim)
+	if not is_looping:
+		_animated_sprite.frame = 0
 		_animated_sprite.play(target_anim)
+	elif _animated_sprite.animation != target_anim or not _animated_sprite.is_playing():
+		_animated_sprite.play(target_anim)
+
+
+func set_mob_anim_frame(anim_name: String, frame_index: int) -> bool:
+	if _animated_sprite == null or _animated_sprite.sprite_frames == null:
+		return false
+	var target_anim: StringName = StringName(anim_name)
+	if not _animated_sprite.sprite_frames.has_animation(target_anim):
+		return false
+	var frame_count: int = _animated_sprite.sprite_frames.get_frame_count(target_anim)
+	if frame_count <= 0:
+		return false
+	_animated_sprite.animation = target_anim
+	_animated_sprite.pause()
+	_animated_sprite.frame = clampi(frame_index, 0, frame_count - 1)
+	return true
+
+
+func set_sprite_facing_x(dir_x: float) -> void:
+	if _animated_sprite == null or absf(dir_x) <= 0.001:
+		return
+	if sprite_faces_left_by_default:
+		_animated_sprite.flip_h = dir_x > 0.0
+	else:
+		_animated_sprite.flip_h = dir_x < 0.0
 
 
 func _update_sprite_horizontal_flip() -> void:
 	if _animated_sprite == null:
 		return
 	if absf(velocity.x) > 1.0:
-		if sprite_faces_left_by_default:
-			_animated_sprite.flip_h = velocity.x > 0.0
-		else:
-			_animated_sprite.flip_h = velocity.x < 0.0
+		set_sprite_facing_x(velocity.x)
 
 
 func get_move_speed() -> float:
@@ -292,6 +324,48 @@ func _on_died() -> void:
 	if _is_dead_handled:
 		return
 	_is_dead_handled = true
+
+	remove_from_group("mob")
+	velocity = Vector2.ZERO
+	set_physics_process(false)
+	set_aggro_visual(false)
+	set_telegraph_tint(false)
+
+	if _collision_shape != null:
+		_collision_shape.set_deferred("disabled", true)
+
+	if _health_bar != null:
+		_health_bar.visible = false
+
+	if _state_machine != null:
+		if _state_machine.current_state != null:
+			_state_machine.current_state.exit()
+			_state_machine.current_state = null
+		_state_machine.set_process(false)
+		_state_machine.set_physics_process(false)
+		_state_machine.set_process_unhandled_input(false)
+
+	if _animated_sprite != null and _animated_sprite.sprite_frames != null and _animated_sprite.sprite_frames.has_animation(&"death"):
+		if not _animated_sprite.animation_finished.is_connected(_on_death_animation_finished):
+			_animated_sprite.animation_finished.connect(_on_death_animation_finished, CONNECT_ONE_SHOT)
+		_animated_sprite.frame = 0
+		_animated_sprite.play(&"death")
+		if is_inside_tree():
+			var fallback_timer: SceneTreeTimer = get_tree().create_timer(1.2)
+			fallback_timer.timeout.connect(_finalize_death, CONNECT_ONE_SHOT)
+		return
+
+	_finalize_death()
+
+
+func _on_death_animation_finished() -> void:
+	_finalize_death()
+
+
+func _finalize_death() -> void:
+	if _death_finalized:
+		return
+	_death_finalized = true
 	_spawn_drops()
 	queue_free()
 

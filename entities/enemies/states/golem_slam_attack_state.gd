@@ -9,6 +9,7 @@ enum Phase {
 const SLAM_RADIUS: float = 34.0
 const SLAM_FORWARD_OFFSET: float = 12.0
 const RECOVERY_DURATION: float = 0.4
+const RECOVERY_IMPACT_HOLD: float = 0.18
 const BODY_RAISE_PX: float = 5.0
 
 var _phase: Phase = Phase.WINDUP
@@ -17,6 +18,7 @@ var _timer: float = 0.0
 var _slam_center: Vector2 = Vector2.ZERO
 var _slam_dir: Vector2 = Vector2.DOWN
 var _telegraph: GolemSlamTelegraph = null
+var _uses_slam_sprite: bool = false
 
 
 func _get_mob() -> MobBase:
@@ -48,9 +50,12 @@ func enter(_msg: Dictionary = {}) -> void:
 		_slam_dir = mob.facing_direction
 
 	mob.set_facing_direction(_slam_dir)
+	mob.set_sprite_facing_x(_slam_dir.x)
 	_slam_center = mob.global_position + _slam_dir * SLAM_FORWARD_OFFSET
 
-	_set_visuals_lift(mob, -BODY_RAISE_PX)
+	_uses_slam_sprite = mob.set_mob_anim_frame("slam", 0)
+	if not _uses_slam_sprite:
+		_set_visuals_lift(mob, -BODY_RAISE_PX)
 	_spawn_telegraph(mob)
 
 
@@ -75,18 +80,29 @@ func physics_update(delta: float) -> void:
 		var progress: float = 1.0 - clampf(_timer / _windup_duration, 0.0, 1.0)
 		if is_instance_valid(_telegraph):
 			_telegraph.set_progress(progress)
+		if _uses_slam_sprite:
+			mob.set_mob_anim_frame("slam", 1 if progress >= 0.5 else 0)
 		if _timer <= 0.0:
 			_execute_slam(mob)
 			_phase = Phase.RECOVERY
 			_timer = RECOVERY_DURATION
-	elif _phase == Phase.RECOVERY and _timer <= 0.0:
-		transitioned.emit(self, "chase")
+	elif _phase == Phase.RECOVERY:
+		if _uses_slam_sprite and _timer <= RECOVERY_DURATION - RECOVERY_IMPACT_HOLD:
+			mob.set_mob_anim_frame("slam", 3)
+		if _timer <= 0.0:
+			transitioned.emit(self, "chase")
 
 
 func _execute_slam(mob: MobBase) -> void:
+	if mob.is_dying_or_dead():
+		_clear_telegraph()
+		return
+
 	_clear_telegraph()
 	mob.set_telegraph_tint(false)
 	_set_visuals_lift(mob, 0.0)
+	if _uses_slam_sprite:
+		mob.set_mob_anim_frame("slam", 2)
 	mob.start_attack_cooldown()
 
 	_spawn_slam_particles(mob)
